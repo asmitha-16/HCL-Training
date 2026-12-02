@@ -7,12 +7,14 @@ import com.campus.lostandfound.item.model.FoundItem;
 import com.campus.lostandfound.item.model.LostReport;
 import com.campus.lostandfound.item.service.ItemReportService;
 
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
  * Statistics and analytics service meeting FR8: Admin views recovery rate and campus operational metrics.
+ * Day 14: All reports implemented with Java Streams & Collectors with zero external mutation.
  */
 public class StatisticsService {
 
@@ -54,9 +56,13 @@ public class StatisticsService {
         int totalFound = foundItems.size();
         int totalHandedOver = handovers.size();
 
-        int pendingClaims = (int) claims.stream().filter(c -> "PENDING_VERIFICATION".equals(c.status())).count();
-        int approvedClaims = (int) claims.stream().filter(c -> "APPROVED".equals(c.status())).count();
-        int donatedItems = (int) foundItems.stream().filter(f -> "EXPIRED_FOR_DONATION".equals(f.status().code())).count();
+        Map<String, Long> claimCountsByStatus = getClaimsCountByStatus();
+        int pendingClaims = claimCountsByStatus.getOrDefault("PENDING_VERIFICATION", 0L).intValue();
+        int approvedClaims = claimCountsByStatus.getOrDefault("APPROVED", 0L).intValue();
+
+        int donatedItems = (int) foundItems.stream()
+                .filter(f -> "EXPIRED_FOR_DONATION".equals(f.status().code()))
+                .count();
 
         // Recovery Rate = (Total Handed Over / Total Found Items) * 100
         double recoveryRate = totalFound > 0
@@ -68,29 +74,32 @@ public class StatisticsService {
                 ? Math.round(((double) totalHandedOver / totalLost) * 1000.0) / 10.0
                 : 0.0;
 
-        // Average Turnaround (days between foundDate and handoverTimestamp)
-        double totalDays = 0;
-        int resolvedWithTurnaround = 0;
-        for (Handover h : handovers) {
-            Optional<FoundItem> fi = itemService.getFoundItem(h.foundItemId());
-            if (fi.isPresent() && fi.get().foundDate() != null) {
-                long days = ChronoUnit.DAYS.between(fi.get().foundDate(), h.handoverTimestamp().atZone(java.time.ZoneId.systemDefault()).toLocalDate());
-                totalDays += Math.max(0, days);
-                resolvedWithTurnaround++;
-            }
-        }
-        double avgTurnaround = resolvedWithTurnaround > 0
-                ? Math.round((totalDays / resolvedWithTurnaround) * 10.0) / 10.0
+        // Average Turnaround computed purely with Streams + summarizingDouble (zero external mutation)
+        DoubleSummaryStatistics turnaroundStats = getTurnaroundStatistics();
+        double avgTurnaround = turnaroundStats.getCount() > 0
+                ? Math.round(turnaroundStats.getAverage() * 10.0) / 10.0
                 : 1.5;
 
         Map<String, Integer> foundByCategory = foundItems.stream()
-                .collect(Collectors.groupingBy(FoundItem::categoryCode, Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
+                .collect(Collectors.groupingBy(
+                        FoundItem::categoryCode,
+                        TreeMap::new,
+                        Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
+                ));
 
         Map<String, Integer> lostByCategory = lostReports.stream()
-                .collect(Collectors.groupingBy(LostReport::categoryCode, Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
+                .collect(Collectors.groupingBy(
+                        LostReport::categoryCode,
+                        TreeMap::new,
+                        Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
+                ));
 
         Map<String, Integer> itemsByLocation = foundItems.stream()
-                .collect(Collectors.groupingBy(FoundItem::locationId, Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
+                .collect(Collectors.groupingBy(
+                        FoundItem::locationId,
+                        TreeMap::new,
+                        Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
+                ));
 
         return new RecoveryRateMetrics(
                 totalLost,
@@ -107,5 +116,57 @@ public class StatisticsService {
                 itemsByLocation,
                 auditTrail.getAllEntries().size()
         );
+    }
+
+    public DoubleSummaryStatistics getTurnaroundStatistics() {
+        ZoneId systemZone = ZoneId.systemDefault();
+        return handoverService.getAllHandovers().stream()
+                .flatMap(h -> itemService.getFoundItem(h.foundItemId())
+                        .filter(fi -> fi.foundDate() != null)
+                        .map(fi -> (double) Math.max(0L, ChronoUnit.DAYS.between(
+                                fi.foundDate(),
+                                h.handoverTimestamp().atZone(systemZone).toLocalDate())))
+                        .stream())
+                .collect(Collectors.summarizingDouble(Double::doubleValue));
+    }
+
+    public Map<String, Long> getClaimsCountByStatus() {
+        return claimService.getAllClaims().stream()
+                .collect(Collectors.groupingBy(Claim::status, TreeMap::new, Collectors.counting()));
+    }
+
+    public Map<Boolean, List<FoundItem>> partitionFoundItemsByResolution() {
+        return itemService.getAllFoundItems().stream()
+                .collect(Collectors.partitioningBy(item -> {
+                    String code = item.status().code();
+                    return "HANDED_OVER".equals(code) || "EXPIRED_FOR_DONATION".equals(code);
+                }));
+    }
+
+    public List<Map.Entry<String, Long>> getTopCampusLocations(int limit) {
+        return itemService.getAllFoundItems().stream()
+                .collect(Collectors.groupingBy(FoundItem::locationId, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(Math.max(0, limit))
+                .toList();
+    }
+
+    public String getActiveCategoriesSummary() {
+        return itemService.getAllFoundItems().stream()
+                .map(FoundItem::categoryCode)
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining(", "));
+    }
+
+    public Map<String, String> getFoundItemTitleLookup() {
+        return itemService.getAllFoundItems().stream()
+                .collect(Collectors.toMap(
+                        FoundItem::id,
+                        FoundItem::title,
+                        (existing, replacement) -> existing,
+                        LinkedHashMap::new
+                ));
     }
 }

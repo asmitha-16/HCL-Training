@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Interactive Console Menu supporting 1 option per Functional Requirement (FR1–FR8).
+ * Interactive Console Menu supporting 1 option per Functional Requirement (FR1â€“FR8).
  * Robustly recovers from any exception/business rule violation without crashing.
  */
 public class ConsoleMenu {
@@ -410,6 +410,13 @@ public class ConsoleMenu {
         System.out.println("-------------------------------------------------------------------------------");
         System.out.printf("  OVERALL CAMPUS RECOVERY RATE : %.1f%%\n", r.recoveryRatePercentage);
         System.out.println("  Formula: (Handed Over Items / Total Found Items) * 100");
+        System.out.println("-------------------------------------------------------------------------------");
+        System.out.println("  Active Categories (Joined)   : " + service.getJoinedActiveCategories());
+        System.out.println("  Lost Reports by Category     : " + service.getLostItemsCountByCategory());
+        System.out.println("  Found Items by Location      : " + service.getFoundItemsCountByLocation());
+        var valStats = service.getLostItemValuationStatistics();
+        System.out.printf("  Lost Valuation Summary       : Total=$%.2f | Avg=$%.2f | Max=$%.2f\n",
+                valStats.getSum(), valStats.getAverage(), valStats.getMax());
         System.out.println("===============================================================================");
     }
 
