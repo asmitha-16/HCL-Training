@@ -6,12 +6,12 @@ import com.campus.lostandfound.model.LostItem;
 import com.campus.lostandfound.model.role.User;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 
@@ -20,6 +20,7 @@ import java.util.Set;
  * - List for ordered lost item reports
  * - Set for unique found items in custody
  * - Queue for FIFO claims processing
+ * Day 15: Every find-by-id lookup returns Optional (never null).
  */
 public class CampusDataStore {
 
@@ -77,21 +78,35 @@ public class CampusDataStore {
         usersByUsername.put(user.getUsername(), user);
     }
 
-    public FoundItem findFoundItemById(String id) {
-        for (FoundItem item : foundItems) {
-            if (item.getId().equalsIgnoreCase(id)) {
-                return item;
-            }
+    public Optional<FoundItem> findFoundItemById(String id) {
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
         }
-        return null;
+        return foundItems.stream()
+                .filter(item -> item.getId().equalsIgnoreCase(id.trim()))
+                .findFirst();
     }
 
-    public LostItem findLostItemById(String id) {
-        for (LostItem item : lostItems) {
-            if (item.getId().equalsIgnoreCase(id)) {
-                return item;
-            }
+    public Optional<LostItem> findLostItemById(String id) {
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
         }
-        return null;
+        return lostItems.stream()
+                .filter(item -> item.getId().equalsIgnoreCase(id.trim()))
+                .findFirst();
+    }
+
+    public Optional<Claim> findClaimById(String id) {
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(allClaimsById.get(id.trim()));
+    }
+
+    public Optional<User> findUserByUsername(String username) {
+        if (username == null || username.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(usersByUsername.get(username.trim()));
     }
 }

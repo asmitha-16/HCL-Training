@@ -3,8 +3,6 @@ package com.campus.lostandfound;
 import com.campus.lostandfound.constant.Constants;
 import com.campus.lostandfound.exception.BusinessRuleViolationException;
 import com.campus.lostandfound.exception.ItemAlreadyClaimedException;
-import com.campus.lostandfound.exception.VerificationFailedException;
-import com.campus.lostandfound.model.Claim;
 import com.campus.lostandfound.model.FoundItem;
 import com.campus.lostandfound.model.LostItem;
 import com.campus.lostandfound.service.LostAndFoundService;
@@ -15,11 +13,14 @@ import com.campus.lostandfound.strategy.MatchScoringStrategy;
 import com.campus.lostandfound.strategy.WeightedMultiFactorMatchStrategy;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Standalone verification test runner (zero external dependencies).
- * Execute with: java -ea -cp campus-app/target/classes;campus-app/target/test-classes com.campus.lostandfound.TestRunner
+ * Execute with: java -ea -cp campus/target/test-classes com.campus.lostandfound.TestRunner
  */
 public class TestRunner {
 
@@ -39,6 +40,8 @@ public class TestRunner {
         testBusinessRule2FutureDateGuard();
         testExactCategoryMatchStrategy();
         testFR7AndFR8Telemetry();
+        testDay14StreamsAndCollectors();
+        testDay15OptionalAndJavaTime();
 
         System.out.println("===============================================================================");
         System.out.println("  TOTAL TESTS: " + (passed + failed) + " | PASSED: " + passed + " | FAILED: " + failed);
@@ -51,7 +54,7 @@ public class TestRunner {
     private static void testCollectionsInitialization() {
         try {
             CampusDataStore store = new CampusDataStore();
-            LostAndFoundService service = new LostAndFoundService(store);
+            new LostAndFoundService(store);
             if (store.getLostItems().size() != 7) throw new AssertionError("List<LostItem> expected 7 items");
             if (store.getFoundItems().size() != 7) throw new AssertionError("Set<FoundItem> expected 7 items");
             if (store.getPendingClaims().size() != 1) throw new AssertionError("Queue<Claim> expected 1 item");
@@ -124,7 +127,6 @@ public class TestRunner {
         try {
             CampusDataStore store = new CampusDataStore();
             LostAndFoundService service = new LostAndFoundService(store);
-            // Approve initial claim CLM-3000 on FOUND-2004
             service.approveClaim("CLM-3000", "officer_murthy", "Verified with college ID card");
             boolean exceptionThrown = false;
             try {
@@ -163,11 +165,11 @@ public class TestRunner {
     private static void testExactCategoryMatchStrategy() {
         try {
             CampusDataStore store = new CampusDataStore();
-            LostAndFoundService service = new LostAndFoundService(store);
+            new LostAndFoundService(store);
             MatchScoringStrategy strategy = new ExactCategoryMatchStrategy();
-            LostItem lost = store.findLostItemById("LOST-1001");
-            FoundItem same = store.findFoundItemById("FOUND-2001");
-            FoundItem diff = store.findFoundItemById("FOUND-2003");
+            LostItem lost = store.findLostItemById("LOST-1001").orElseThrow();
+            FoundItem same = store.findFoundItemById("FOUND-2001").orElseThrow();
+            FoundItem diff = store.findFoundItemById("FOUND-2003").orElseThrow();
             double s1 = strategy.calculateScore(lost, same);
             double s2 = strategy.calculateScore(lost, diff);
             if (s1 < 0.50 || s2 != 0.0) throw new AssertionError("Exact category match score calculation failed");
@@ -190,6 +192,68 @@ public class TestRunner {
             pass("FR7 & FR8: 60-day expiry scan batched FOUND-2007 and telemetry report generated");
         } catch (Throwable t) {
             fail("FR7 & FR8 Telemetry", t);
+        }
+    }
+
+    private static void testDay14StreamsAndCollectors() {
+        try {
+            CampusDataStore store = new CampusDataStore();
+            LostAndFoundService service = new LostAndFoundService(store);
+
+            Map<String, Long> byCat = service.getLostItemsCountByCategory();
+            if (byCat.getOrDefault("ELECTRONICS", 0L) != 2L) {
+                throw new AssertionError("Expected 2 ELECTRONICS lost reports via groupingBy");
+            }
+
+            DoubleSummaryStatistics stats = service.getLostItemValuationStatistics();
+            if (stats.getCount() != 7 || stats.getSum() <= 0) {
+                throw new AssertionError("Expected 7 items in DoubleSummaryStatistics");
+            }
+
+            Map<Boolean, List<FoundItem>> partitioned = service.partitionFoundItemsByResolution();
+            if (partitioned.get(false).size() != 7) {
+                throw new AssertionError("Expected 7 unresolved found items initially");
+            }
+
+            String joined = service.getJoinedActiveCategories();
+            if (!joined.contains("ELECTRONICS") || !joined.contains(", ")) {
+                throw new AssertionError("Expected comma-joined active categories");
+            }
+
+            pass("Day 14 Streams: groupingBy, partitioningBy, summarizingDouble, joining, and toMap verified");
+        } catch (Throwable t) {
+            fail("Day 14 Streams & Collectors", t);
+        }
+    }
+
+    private static void testDay15OptionalAndJavaTime() {
+        try {
+            CampusDataStore store = new CampusDataStore();
+            LostAndFoundService service = new LostAndFoundService(store);
+
+            if (store.findLostItemById("LOST-9999").isPresent()) {
+                throw new AssertionError("Missing lost item must return Optional.empty()");
+            }
+            if (store.findFoundItemById("FOUND-9999").isPresent()) {
+                throw new AssertionError("Missing found item must return Optional.empty()");
+            }
+            if (store.findClaimById("CLM-3000").isEmpty()) {
+                throw new AssertionError("Existing claim CLM-3000 must return present Optional");
+            }
+
+            long daysLeft = service.getDaysUntilExpiry("FOUND-2007", LocalDate.now());
+            if (daysLeft >= 0) {
+                throw new AssertionError("Expected negative days remaining for 65-day-old FOUND-2007");
+            }
+
+            String tz = service.formatTimestampInIstAndUtc(LocalDateTime.of(2026, 12, 2, 12, 0));
+            if (!tz.contains("IST") || !tz.contains("Z")) {
+                throw new AssertionError("Expected IST and UTC formatted string, got: " + tz);
+            }
+
+            pass("Day 15 Optional & java.time: findById Optional safety, expiry days remaining, and IST/UTC verified");
+        } catch (Throwable t) {
+            fail("Day 15 Optional & java.time", t);
         }
     }
 

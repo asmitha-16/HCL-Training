@@ -15,21 +15,37 @@ import com.campus.lostandfound.model.role.Student;
 import com.campus.lostandfound.store.CampusDataStore;
 import com.campus.lostandfound.strategy.MatchResult;
 import com.campus.lostandfound.strategy.MatchScoringStrategy;
-import com.campus.lostandfound.strategy.WeightedMultiFactorMatchStrategy;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.DoubleSummaryStatistics;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 /**
  * Core business service implementing FR1 through FR8, enforcing business rules:
  * - BR-1: Atomic Anti-Duplicate Claim Lock (FR6)
  * - BR-2: Incident Date & Valuation Bounds Validation (FR1/FR2)
  * - BR-3: Anti-Fraud Secret Challenge Quiz Verification (FR4/FR6)
+ * Day 14: All reports & match pipelines rewritten with Streams + Collectors (no external mutation).
+ * Day 15: All find-by-id lookups return Optional; all dates & timezone conversions use java.time.
  */
 public class LostAndFoundService {
+
+    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
+    private static final DateTimeFormatter AUDIT_TIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z");
 
     private final CampusDataStore dataStore;
     private final AtomicInteger lostIdCounter = new AtomicInteger(1008);
@@ -89,12 +105,26 @@ public class LostAndFoundService {
     }
 
     // =========================================================================
+    // Day 15: Optional find-by-id delegates
+    // =========================================================================
+    public Optional<LostItem> findLostItemById(String lostItemId) {
+        return dataStore.findLostItemById(lostItemId);
+    }
+
+    public Optional<FoundItem> findFoundItemById(String foundItemId) {
+        return dataStore.findFoundItemById(foundItemId);
+    }
+
+    public Optional<Claim> findClaimById(String claimId) {
+        return dataStore.findClaimById(claimId);
+    }
+
+    // =========================================================================
     // FR1: Report Lost Item
     // =========================================================================
     public LostItem reportLostItem(String title, String category, String location, LocalDate lostDate,
                                    String brand, String color, String distinctiveFeatures,
                                    double estimatedValue, String reporterUsername) {
-        // Enforce Business Rule 2 (Validation & Date Integrity)
         LostItem.validate(title, category, location, lostDate, estimatedValue);
 
         String id = "LOST-" + lostIdCounter.getAndIncrement();
@@ -110,7 +140,6 @@ public class LostAndFoundService {
     // =========================================================================
     public FoundItem logFoundItem(String title, String category, String location, LocalDate foundDate,
                                   String lockerNumber, String secretFeature, String finderUsername) {
-        // Enforce Business Rule 2 (Validation & Date Integrity)
         FoundItem.validate(title, category, location, foundDate, lockerNumber);
 
         String id = "FOUND-" + foundIdCounter.getAndIncrement();
@@ -122,32 +151,20 @@ public class LostAndFoundService {
     }
 
     // =========================================================================
-    // FR3: Match Suggestion Engine (Strategy Pattern)
+    // FR3: Match Suggestion Engine (Strategy Pattern + Streams)
     // =========================================================================
     public List<MatchResult> findMatches(String lostItemId, MatchScoringStrategy strategy) {
-        LostItem lostItem = dataStore.findLostItemById(lostItemId);
-        if (lostItem == null) {
-            throw new ItemNotFoundException("Lost item report not found with ID: " + lostItemId);
-        }
+        LostItem lostItem = dataStore.findLostItemById(lostItemId)
+                .orElseThrow(() -> new ItemNotFoundException("Lost item report not found with ID: " + lostItemId));
 
-        List<MatchResult> matches = new ArrayList<>();
-        for (FoundItem foundItem : dataStore.getFoundItems()) {
-            // Ignore items already handed over or donated
-            if (Constants.STATUS_HANDED_OVER.equals(foundItem.getStatus())
-                    || Constants.STATUS_BATCHED_FOR_DONATION.equals(foundItem.getStatus())) {
-                continue;
-            }
+        List<MatchResult> matches = dataStore.getFoundItems().stream()
+                .filter(foundItem -> !Constants.STATUS_HANDED_OVER.equals(foundItem.getStatus())
+                        && !Constants.STATUS_BATCHED_FOR_DONATION.equals(foundItem.getStatus()))
+                .map(foundItem -> new MatchResult(foundItem, strategy.calculateScore(lostItem, foundItem), strategy.getStrategyName()))
+                .filter(result -> result.getScore() >= Constants.MIN_SIMILARITY_MATCH_SCORE)
+                .sorted(Comparator.comparingDouble(MatchResult::getScore).reversed())
+                .collect(Collectors.toList());
 
-            double score = strategy.calculateScore(lostItem, foundItem);
-            if (score >= Constants.MIN_SIMILARITY_MATCH_SCORE) {
-                matches.add(new MatchResult(foundItem, score, strategy.getStrategyName()));
-            }
-        }
-
-        // Sort descending by score
-        Collections.sort(matches);
-
-        // Update lost item status if matches exist
         if (!matches.isEmpty()) {
             lostItem.setStatus(Constants.STATUS_MATCHED);
         }
@@ -160,12 +177,9 @@ public class LostAndFoundService {
     // =========================================================================
     public Claim submitClaim(String foundItemId, String claimantUsername,
                              String quizAnswerSecret, String proofDescription) {
-        FoundItem item = dataStore.findFoundItemById(foundItemId);
-        if (item == null) {
-            throw new ItemNotFoundException("Found item not found with ID: " + foundItemId);
-        }
+        FoundItem item = dataStore.findFoundItemById(foundItemId)
+                .orElseThrow(() -> new ItemNotFoundException("Found item not found with ID: " + foundItemId));
 
-        // Prevent claims if already locked
         if (item.isLockedForClaims()) {
             throw new ItemAlreadyClaimedException(foundItemId,
                     "Item " + foundItemId + " is currently in status '" + item.getStatus()
@@ -187,17 +201,12 @@ public class LostAndFoundService {
     // FR6: Approve Claim with Atomic Concurrency Guard & Anti-Fraud Verification
     // =========================================================================
     public synchronized Claim approveClaim(String claimId, String reviewerUsername, String remarks) {
-        Claim claim = dataStore.getAllClaimsById().get(claimId);
-        if (claim == null) {
-            throw new ItemNotFoundException("Claim record not found with ID: " + claimId);
-        }
+        Claim claim = dataStore.findClaimById(claimId)
+                .orElseThrow(() -> new ItemNotFoundException("Claim record not found with ID: " + claimId));
 
-        FoundItem item = dataStore.findFoundItemById(claim.getFoundItemId());
-        if (item == null) {
-            throw new ItemNotFoundException("Found item referenced by claim was not found: " + claim.getFoundItemId());
-        }
+        FoundItem item = dataStore.findFoundItemById(claim.getFoundItemId())
+                .orElseThrow(() -> new ItemNotFoundException("Found item referenced by claim was not found: " + claim.getFoundItemId()));
 
-        // ENFORCE BUSINESS RULE 1: Anti-Duplicate Approval Concurrency Guard (FR6)
         if (item.isLockedForClaims() || item.getApprovedClaimId() != null) {
             throw new ItemAlreadyClaimedException(item.getId(),
                     "Business Rule Violation [BR-01-LOCK]: Found item " + item.getId()
@@ -205,7 +214,6 @@ public class LostAndFoundService {
                             + "). Multiple approved claims on the same item are strictly prohibited.");
         }
 
-        // ENFORCE ANTI-FRAUD VERIFICATION RULE: Challenge quiz answer check
         if (!isQuizAnswerSufficientlyMatched(claim.getQuizAnswerSecret(), item.getSecretIdentificationFeature())) {
             claim.setStatus(Constants.STATUS_CLAIM_REJECTED);
             claim.setReviewedBy(reviewerUsername);
@@ -216,7 +224,6 @@ public class LostAndFoundService {
                             + "Claimant's answer did not match confidential custody records.");
         }
 
-        // Approve and atomically lock item
         claim.setStatus(Constants.STATUS_CLAIM_APPROVED);
         claim.setReviewedBy(reviewerUsername);
         claim.setReviewRemarks(remarks != null ? remarks : "Approved by security desk officer.");
@@ -230,15 +237,9 @@ public class LostAndFoundService {
 
     private boolean isQuizAnswerSufficientlyMatched(String claimantAnswer, String secretFeature) {
         if (claimantAnswer == null || secretFeature == null) return false;
-        String ans = claimantAnswer.toLowerCase();
         String sec = secretFeature.toLowerCase();
-        // Check for meaningful overlapping keywords
-        for (String word : ans.split("\\W+")) {
-            if (word.length() > 3 && sec.contains(word)) {
-                return true;
-            }
-        }
-        return false;
+        return Arrays.stream(claimantAnswer.toLowerCase().split("\\W+"))
+                .anyMatch(word -> word.length() > 3 && sec.contains(word));
     }
 
     // =========================================================================
@@ -246,10 +247,8 @@ public class LostAndFoundService {
     // =========================================================================
     public synchronized FoundItem recordHandover(String foundItemId, String recipientName,
                                                  String photoIdNumber, String officerUsername) {
-        FoundItem item = dataStore.findFoundItemById(foundItemId);
-        if (item == null) {
-            throw new ItemNotFoundException("Found item not found with ID: " + foundItemId);
-        }
+        FoundItem item = dataStore.findFoundItemById(foundItemId)
+                .orElseThrow(() -> new ItemNotFoundException("Found item not found with ID: " + foundItemId));
 
         if (!Constants.STATUS_CLAIM_APPROVED.equals(item.getStatus())) {
             throw new BusinessRuleViolationException("BR-05-HANDOVER",
@@ -267,50 +266,105 @@ public class LostAndFoundService {
     }
 
     // =========================================================================
-    // FR7: Scan 60-Day Expiry & Donation Batch
+    // FR7: Scan 60-Day Expiry & Donation Batch (Streams, no mutation inside stream)
     // =========================================================================
     public List<FoundItem> scanAndBatchExpiredItems() {
-        List<FoundItem> batched = new ArrayList<>();
-        LocalDate now = LocalDate.now();
+        List<FoundItem> expiredCandidates = dataStore.getFoundItems().stream()
+                .filter(item -> Constants.STATUS_IN_CUSTODY.equals(item.getStatus()) && item.isExpired())
+                .collect(Collectors.toList());
 
-        for (FoundItem item : dataStore.getFoundItems()) {
-            // If item has been in custody longer than 60 days and not claimed/handed over
-            if (Constants.STATUS_IN_CUSTODY.equals(item.getStatus()) && item.isExpired()) {
-                item.setStatus(Constants.STATUS_BATCHED_FOR_DONATION);
-                batched.add(item);
-            }
+        for (FoundItem item : expiredCandidates) {
+            item.setStatus(Constants.STATUS_BATCHED_FOR_DONATION);
         }
-        return batched;
+        return expiredCandidates;
+    }
+
+    public long getDaysUntilExpiry(String foundItemId, LocalDate referenceDate) {
+        FoundItem item = dataStore.findFoundItemById(foundItemId)
+                .orElseThrow(() -> new ItemNotFoundException("Found item not found with ID: " + foundItemId));
+        LocalDate effectiveDate = referenceDate != null ? referenceDate : LocalDate.now();
+        return ChronoUnit.DAYS.between(effectiveDate, item.getExpiryDate());
+    }
+
+    public String formatTimestampInIstAndUtc(LocalDateTime localDateTime) {
+        ZonedDateTime ist = localDateTime.atZone(IST_ZONE);
+        ZonedDateTime utc = ist.withZoneSameInstant(ZoneOffset.UTC);
+        return ist.format(AUDIT_TIME_FMT) + " | " + utc.format(AUDIT_TIME_FMT);
     }
 
     // =========================================================================
-    // FR8: Real-Time Recovery Rate & Analytics Dashboard
+    // FR8: Real-Time Recovery Rate & Stream-Based Reports (Collectors API)
     // =========================================================================
     public AnalyticsReport generateAnalyticsReport() {
         int totalFound = dataStore.getFoundItems().size();
         int totalLost = dataStore.getLostItems().size();
-        int handedOver = 0;
-        int inCustody = 0;
-        int claimsApproved = 0;
-        int batchedDonated = 0;
-        int highValueItems = 0;
 
-        for (FoundItem item : dataStore.getFoundItems()) {
-            if (Constants.STATUS_HANDED_OVER.equals(item.getStatus())) handedOver++;
-            else if (Constants.STATUS_IN_CUSTODY.equals(item.getStatus())) inCustody++;
-            else if (Constants.STATUS_CLAIM_APPROVED.equals(item.getStatus())) claimsApproved++;
-            else if (Constants.STATUS_BATCHED_FOR_DONATION.equals(item.getStatus())) batchedDonated++;
-        }
+        Map<String, Long> countsByStatus = dataStore.getFoundItems().stream()
+                .collect(Collectors.groupingBy(FoundItem::getStatus, Collectors.counting()));
 
-        for (LostItem item : dataStore.getLostItems()) {
-            if (item.isHighValue()) highValueItems++;
-        }
+        int handedOver = countsByStatus.getOrDefault(Constants.STATUS_HANDED_OVER, 0L).intValue();
+        int inCustody = countsByStatus.getOrDefault(Constants.STATUS_IN_CUSTODY, 0L).intValue();
+        int claimsApproved = countsByStatus.getOrDefault(Constants.STATUS_CLAIM_APPROVED, 0L).intValue();
+        int batchedDonated = countsByStatus.getOrDefault(Constants.STATUS_BATCHED_FOR_DONATION, 0L).intValue();
+
+        int highValueItems = (int) dataStore.getLostItems().stream()
+                .filter(LostItem::isHighValue)
+                .count();
 
         double recoveryRate = totalFound == 0 ? 0.0 : ((double) handedOver / totalFound) * 100.0;
         int pendingClaimsCount = dataStore.getPendingClaims().size();
 
         return new AnalyticsReport(totalLost, totalFound, inCustody, claimsApproved,
                 handedOver, batchedDonated, pendingClaimsCount, highValueItems, recoveryRate);
+    }
+
+    public Map<String, Long> getLostItemsCountByCategory() {
+        return dataStore.getLostItems().stream()
+                .collect(Collectors.groupingBy(LostItem::getCategory, TreeMap::new, Collectors.counting()));
+    }
+
+    public Map<String, Long> getFoundItemsCountByLocation() {
+        return dataStore.getFoundItems().stream()
+                .collect(Collectors.groupingBy(FoundItem::getLocation, TreeMap::new, Collectors.counting()));
+    }
+
+    public Map<Boolean, List<FoundItem>> partitionFoundItemsByResolution() {
+        return dataStore.getFoundItems().stream()
+                .collect(Collectors.partitioningBy(item ->
+                        Constants.STATUS_HANDED_OVER.equals(item.getStatus())
+                                || Constants.STATUS_BATCHED_FOR_DONATION.equals(item.getStatus())));
+    }
+
+    public DoubleSummaryStatistics getLostItemValuationStatistics() {
+        return dataStore.getLostItems().stream()
+                .collect(Collectors.summarizingDouble(LostItem::getEstimatedValue));
+    }
+
+    public List<Map.Entry<String, Long>> getTopReporters(int limit) {
+        return dataStore.getLostItems().stream()
+                .collect(Collectors.groupingBy(LostItem::getReporterUsername, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(Math.max(0, limit))
+                .collect(Collectors.toList());
+    }
+
+    public String getJoinedActiveCategories() {
+        return dataStore.getFoundItems().stream()
+                .map(FoundItem::getCategory)
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining(", "));
+    }
+
+    public Map<String, String> getFoundItemTitleLookup() {
+        return dataStore.getFoundItems().stream()
+                .collect(Collectors.toMap(
+                        FoundItem::getId,
+                        FoundItem::getTitle,
+                        (existing, replacement) -> existing,
+                        LinkedHashMap::new
+                ));
     }
 
     public CampusDataStore getDataStore() {

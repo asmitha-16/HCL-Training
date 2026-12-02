@@ -13,11 +13,12 @@ import com.campus.lostandfound.notification.service.NotificationService;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public class RecoveryRateStatsTest {
 
     public static void run() {
-        System.out.println("--- Running RecoveryRateStatsTest (FR8: Admin Views Recovery Rate) ---");
+        System.out.println("--- Running RecoveryRateStatsTest (FR8: Admin Views Recovery Rate & Day 14/15 Checks) ---");
 
         NotificationService notif = new NotificationService();
         AuditTrailService audit = new AuditTrailService();
@@ -54,6 +55,23 @@ public class RecoveryRateStatsTest {
         assert metrics.foundByCategory().get("KEYS") == 1 : "Expected 1 key found";
         assert metrics.itemsByLocation().get("LOC-LIB-02") == 2 : "Expected 2 items at library";
 
-        System.out.println("  [PASS] RecoveryRateStatsTest: Recovery rate formula (2/4 = " + metrics.recoveryRatePercentage() + "%) and aggregations verified successfully.");
+        // Day 14 Collectors assertions
+        Map<Boolean, List<FoundItem>> partitioned = statsService.partitionFoundItemsByResolution();
+        assert partitioned.get(true).size() == 2 : "Expected 2 resolved items";
+        assert partitioned.get(false).size() == 2 : "Expected 2 unresolved items";
+        assert statsService.getClaimsCountByStatus().getOrDefault("APPROVED", 0L) == 2L : "Expected 2 approved claims";
+        assert "LOC-LIB-02".equals(statsService.getTopCampusLocations(1).get(0).getKey()) : "Expected LOC-LIB-02 as top location";
+        assert statsService.getActiveCategoriesSummary().contains("ELECTRONICS") : "Expected ELECTRONICS in joined categories";
+        assert statsService.getFoundItemTitleLookup().size() == 4 : "Expected 4 items in toMap lookup";
+        assert statsService.getTurnaroundStatistics().getCount() == 2 : "Expected 2 turnaround samples";
+
+        // Day 15 Optional & java.time assertions
+        assert itemService.getFoundItem("UNKNOWN-ID").isEmpty() : "Missing item must return Optional.empty()";
+        assert itemService.getCategoryByCode("ELECTRONICS").isPresent() : "Known category must return present Optional";
+        assert itemService.getExpiryService().daysUntilExpiry(f3, today) == 60 : "Expected 60 days until expiry";
+        assert notif.getNotificationById("NON-EXISTENT").isEmpty() : "Missing notification must return Optional.empty()";
+        assert audit.getEntryById("NON-EXISTENT").isEmpty() : "Missing audit entry must return Optional.empty()";
+
+        System.out.println("  [PASS] RecoveryRateStatsTest: Recovery rate formula (2/4 = " + metrics.recoveryRatePercentage() + "%), Stream Collectors, and Optional/java.time checks verified.");
     }
 }

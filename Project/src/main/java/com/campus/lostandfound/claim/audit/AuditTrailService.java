@@ -7,7 +7,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -78,6 +77,15 @@ public class AuditTrailService {
         List<AuditLogEntry> list = new ArrayList<>(auditLog);
         Collections.reverse(list);
         return list;
+    }
+
+    public Optional<AuditLogEntry> getEntryById(String id) {
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
+        return auditLog.stream()
+                .filter(e -> e.id().equalsIgnoreCase(id))
+                .findFirst();
     }
 
     public List<AuditLogEntry> getEntriesForEntity(String entityId) {

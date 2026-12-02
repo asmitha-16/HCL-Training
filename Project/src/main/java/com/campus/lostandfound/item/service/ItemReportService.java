@@ -3,7 +3,6 @@ package com.campus.lostandfound.item.service;
 import com.campus.lostandfound.common.feign.ItemServiceClient;
 import com.campus.lostandfound.common.status.ItemStatus;
 import com.campus.lostandfound.item.factory.ItemFactory;
-import com.campus.lostandfound.item.matching.model.MatchResult;
 import com.campus.lostandfound.item.matching.service.MatchingEngineService;
 import com.campus.lostandfound.item.model.Category;
 import com.campus.lostandfound.item.model.FoundItem;
@@ -14,7 +13,6 @@ import com.campus.lostandfound.notification.service.NotificationService;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -40,12 +38,8 @@ public class ItemReportService implements ItemServiceClient {
         this.privacyService = new PhotoPrivacyService();
 
         // Load reference data
-        for (Category c : Category.defaultCategories()) {
-            categories.put(c.code(), c);
-        }
-        for (Location l : Location.defaultLocations()) {
-            locations.put(l.id(), l);
-        }
+        Category.defaultCategories().forEach(c -> categories.put(c.code(), c));
+        Location.defaultLocations().forEach(l -> locations.put(l.id(), l));
     }
 
     // FR1: User can report lost item with details
@@ -95,11 +89,23 @@ public class ItemReportService implements ItemServiceClient {
     }
 
     public Optional<LostReport> getLostReport(String id) {
+        if (id == null || id.isBlank()) return Optional.empty();
         return Optional.ofNullable(lostReports.get(id));
     }
 
     public Optional<FoundItem> getFoundItem(String id) {
+        if (id == null || id.isBlank()) return Optional.empty();
         return Optional.ofNullable(foundItems.get(id));
+    }
+
+    public Optional<Category> getCategoryByCode(String code) {
+        if (code == null || code.isBlank()) return Optional.empty();
+        return Optional.ofNullable(categories.get(code.toUpperCase()));
+    }
+
+    public Optional<Location> getLocationById(String id) {
+        if (id == null || id.isBlank()) return Optional.empty();
+        return Optional.ofNullable(locations.get(id));
     }
 
     public List<LostReport> getAllLostReports() {
@@ -133,56 +139,54 @@ public class ItemReportService implements ItemServiceClient {
     // FR7: 60-day expiry scanner
     public ItemExpiryService.ExpiryScanResult trigger60DayExpiryScan(LocalDate currentDate) {
         ItemExpiryService.ExpiryScanResult result = expiryService.processExpiringItems(new ArrayList<>(foundItems.values()), currentDate);
-        for (FoundItem expired : result.expiredItems()) {
+        result.expiredItems().forEach(expired -> {
             foundItems.put(expired.id(), expired);
             notificationService.sendNotification("USR-ADM-01", "Item Donated After 60 Days: " + expired.title(),
                     "Item #" + expired.id() + " reached 60 days unclaimed and was moved to donation batch " + result.donationBatchManifestId(),
                     "EXPIRY_ALERT", expired.id());
-        }
+        });
         return result;
     }
 
     // Feign Client Implementation (claim -> item)
     @Override
     public Optional<ItemSummary> getItemSummary(String itemId) {
-        FoundItem f = foundItems.get(itemId);
-        if (f != null) {
-            return Optional.of(new ItemSummary(f.id(), f.title(), f.categoryCode(), f.locationId(), f.status().code(), f.custodyLockerId(), f.loggedByUserId()));
+        if (itemId == null || itemId.isBlank()) {
+            return Optional.empty();
         }
-        LostReport l = lostReports.get(itemId);
-        if (l != null) {
-            return Optional.of(new ItemSummary(l.id(), l.title(), l.categoryCode(), l.locationId(), l.status().code(), "N/A", l.reporterUserId()));
-        }
-        return Optional.empty();
+        return getFoundItem(itemId)
+                .map(f -> new ItemSummary(f.id(), f.title(), f.categoryCode(), f.locationId(), f.status().code(), f.custodyLockerId(), f.loggedByUserId()))
+                .or(() -> getLostReport(itemId)
+                        .map(l -> new ItemSummary(l.id(), l.title(), l.categoryCode(), l.locationId(), l.status().code(), "N/A", l.reporterUserId())));
     }
 
     @Override
     public synchronized LockResponse lockItemForClaim(LockRequest request) {
-        FoundItem item = foundItems.get(request.itemId());
-        if (item == null) {
-            return new LockResponse(false, "Item not found: " + request.itemId(), "UNKNOWN");
-        }
-
-        String currentStatus = item.status().code();
-        if ("HANDED_OVER".equals(currentStatus) || "CLAIM_APPROVED".equals(currentStatus)) {
-            return new LockResponse(false, "Item is already resolved or claimed: " + currentStatus, currentStatus);
-        }
-
-        FoundItem updated = item.withStatus(new ItemStatus.ClaimPending(request.claimId(), request.requesterId()));
-        foundItems.put(item.id(), updated);
-        return new LockResponse(true, "Item locked for claim review", "CLAIM_PENDING");
+        return getFoundItem(request.itemId())
+                .map(item -> {
+                    String currentStatus = item.status().code();
+                    if ("HANDED_OVER".equals(currentStatus) || "CLAIM_APPROVED".equals(currentStatus)) {
+                        return new LockResponse(false, "Item is already resolved or claimed: " + currentStatus, currentStatus);
+                    }
+                    FoundItem updated = item.withStatus(new ItemStatus.ClaimPending(request.claimId(), request.requesterId()));
+                    foundItems.put(item.id(), updated);
+                    return new LockResponse(true, "Item locked for claim review", "CLAIM_PENDING");
+                })
+                .orElseGet(() -> new LockResponse(false, "Item not found: " + request.itemId(), "UNKNOWN"));
     }
 
     @Override
     public synchronized StatusUpdateResponse updateItemStatus(StatusUpdateRequest request) {
-        FoundItem item = foundItems.get(request.itemId());
-        if (item != null) {
+        Optional<FoundItem> foundOpt = getFoundItem(request.itemId());
+        if (foundOpt.isPresent()) {
+            FoundItem item = foundOpt.get();
             ItemStatus newStatus = ItemStatus.fromCode(request.newStatusCode());
             foundItems.put(item.id(), item.withStatus(newStatus));
             return new StatusUpdateResponse(true, newStatus.code(), "Found item status updated to " + newStatus.displayName());
         }
-        LostReport report = lostReports.get(request.itemId());
-        if (report != null) {
+        Optional<LostReport> lostOpt = getLostReport(request.itemId());
+        if (lostOpt.isPresent()) {
+            LostReport report = lostOpt.get();
             ItemStatus newStatus = ItemStatus.fromCode(request.newStatusCode());
             lostReports.put(report.id(), report.withStatus(newStatus));
             return new StatusUpdateResponse(true, newStatus.code(), "Lost report status updated to " + newStatus.displayName());
@@ -192,26 +196,23 @@ public class ItemReportService implements ItemServiceClient {
 
     @Override
     public boolean verifyItemAvailableForClaim(String itemId) {
-        FoundItem item = foundItems.get(itemId);
-        if (item == null) return false;
-        String code = item.status().code();
-        return !"CLAIM_APPROVED".equals(code) && !"HANDED_OVER".equals(code) && !"EXPIRED_FOR_DONATION".equals(code);
+        return getFoundItem(itemId)
+                .map(item -> item.status().code())
+                .map(code -> !"CLAIM_APPROVED".equals(code) && !"HANDED_OVER".equals(code) && !"EXPIRED_FOR_DONATION".equals(code))
+                .orElse(false);
     }
 
     @Override
     public Optional<ItemSummary> findItemByLockerOrReference(String reference) {
         if (reference == null || reference.isBlank()) return Optional.empty();
-        for (FoundItem f : foundItems.values()) {
-            if (f.id().equalsIgnoreCase(reference) || 
-               (f.custodyLockerId() != null && f.custodyLockerId().equalsIgnoreCase(reference))) {
-                return Optional.of(new ItemSummary(f.id(), f.title(), f.categoryCode(), f.locationId(), f.status().code(), f.custodyLockerId(), f.loggedByUserId()));
-            }
-        }
-        for (LostReport l : lostReports.values()) {
-            if (l.id().equalsIgnoreCase(reference)) {
-                return Optional.of(new ItemSummary(l.id(), l.title(), l.categoryCode(), l.locationId(), l.status().code(), "N/A", l.reporterUserId()));
-            }
-        }
-        return Optional.empty();
+        return foundItems.values().stream()
+                .filter(f -> f.id().equalsIgnoreCase(reference) ||
+                        (f.custodyLockerId() != null && f.custodyLockerId().equalsIgnoreCase(reference)))
+                .map(f -> new ItemSummary(f.id(), f.title(), f.categoryCode(), f.locationId(), f.status().code(), f.custodyLockerId(), f.loggedByUserId()))
+                .findFirst()
+                .or(() -> lostReports.values().stream()
+                        .filter(l -> l.id().equalsIgnoreCase(reference))
+                        .map(l -> new ItemSummary(l.id(), l.title(), l.categoryCode(), l.locationId(), l.status().code(), "N/A", l.reporterUserId()))
+                        .findFirst());
     }
 }

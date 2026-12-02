@@ -32,6 +32,13 @@ public class NotificationService {
         }
     }
 
+    public Optional<Notification> getNotificationById(String id) {
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(notificationsById.get(id));
+    }
+
     public List<Notification> getAllNotifications() {
         return notificationsById.values().stream()
                 .sorted(Comparator.comparing(Notification::timestamp).reversed())

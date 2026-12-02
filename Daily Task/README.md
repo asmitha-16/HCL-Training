@@ -1,6 +1,6 @@
-# JFS-40 Campus Lost & Found Portal — Daily Tasks (Day 01 to Day 13)
+# JFS-40 Campus Lost & Found Portal — Daily Tasks (Day 01 to Day 15)
 
-This directory contains the daily technical implementations, engineering drills, performance labs, and architectural milestones for the **Campus Lost and Found Portal (JFS-40)**, structured chronologically from **Day 01** to **Day 13**.
+This directory contains the daily technical implementations, engineering drills, performance labs, and architectural milestones for the **Campus Lost and Found Portal (JFS-40)**, structured chronologically from **Day 01** to **Day 15**.
 
 Every daily module strictly enforces the project's Functional Requirements (**FR1 to FR8**) and Non-Functional Requirements (**NFR-P1 to NFR-P4**, **NFR-01 to NFR-14**), using clean Java code without unnecessary scripts or external dependencies.
 
@@ -23,6 +23,8 @@ Every daily module strictly enforces the project's Functional Requirements (**FR
 | **11** | [`day-11/`](day-11/) | **AI Code Review Drill & Lifecycle Analytics** | Refactoring 5 AI-generated bugs into defensive production code, automated 60-day item expiry sweep (FR7), and recovery rate analytics (FR8) documented in `AI-USAGE.md`. |
 | **12** | [`day-12/`](day-12/) | **Assessment 1: Core Java Checkpoint** | Full standalone interactive application featuring Flow 1 (Report Lost Item + Auto-Match Found Catalog) and Flow 2 (Claim Ownership Challenge + Security Handover Verification), tagged as `v1.0-core-java`. |
 | **13** | [`day-13/`](day-13/) | **Functional Programming & Lambdas** | `FilterEngine` with `Predicate` composition (`and`/`or`/`negate`), `Function` transformation chains, `Consumer` audit logging, `Supplier` fallbacks, 4 method reference forms, and `@FunctionalInterface MatchRule`. |
+| **14** | [`day-14/`](day-14/) | **Streams API, Collectors & Parallel Streams** | `SalesAnalytics` (1,000 orders: revenue by category, top 3 customers, status partitioning, average basket size, comma-joined product list, sequential vs parallel timing) + `CampusStreamsReportApp` & refactored project reports using `Collectors` with zero external mutation. |
+| **15** | [`day-15/`](day-15/) | **Optional Patterns & `java.time` API** | `SubscriptionCalculator` (expiry dates, days remaining, grace periods, IST/UTC conversions, `Optional` lookup service with custom exception) + `CampusOptionalDateTimeApp` & refactored project `findById` methods returning `Optional` with `java.time` lifecycle tracking. |
 
 ---
 
@@ -30,4 +32,4 @@ Every daily module strictly enforces the project's Functional Requirements (**FR
 
 1. **Strict Domain Alignment:** All exercises reflect campus lost items, found registries, security desk custody lockers, student claims, and resolution workflows.
 2. **Clean Project Workspace:** Only source code, documentation reports, and sample CSV data are stored—no compiled `.class` binaries, scripts, or output dumps.
-3. **Natural Sorting:** Folders are named with two-digit padding (`day-01` through `day-13`) to guarantee chronological ordering across all git clients and web interfaces.
+3. **Natural Sorting:** Folders are named with two-digit padding (`day-01` through `day-15`) to guarantee chronological ordering across all git clients and web interfaces.

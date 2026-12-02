@@ -18,7 +18,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,11 +39,8 @@ public class CampusLostAndFoundTest {
     @Test
     @DisplayName("Verify Collections Store initialization: List, Set, Queue")
     void testCollectionsInitialization() {
-        // List should contain 7 sample lost items
         assertEquals(7, store.getLostItems().size());
-        // Set should contain 7 sample found items
         assertEquals(7, store.getFoundItems().size());
-        // Queue should contain 1 initial claim
         assertEquals(1, store.getPendingClaims().size());
     }
 
@@ -91,10 +91,8 @@ public class CampusLostAndFoundTest {
     @Test
     @DisplayName("Business Rule 1: ItemAlreadyClaimedException thrown on duplicate approval attempt")
     void testBusinessRule1AntiDuplicateApprovalLock() {
-        // FOUND-2004 has claim CLM-3000
         service.approveClaim("CLM-3000", "officer_murthy", "Verified with college ID card");
 
-        // Attempting to submit or approve another claim on FOUND-2004 must throw ItemAlreadyClaimedException
         assertThrows(ItemAlreadyClaimedException.class, () -> {
             service.submitClaim("FOUND-2004", "another_student", "Secret tag", "Proof details");
         });
@@ -116,9 +114,9 @@ public class CampusLostAndFoundTest {
     @DisplayName("Strategy Pattern: Verify ExactCategoryMatchStrategy scoring")
     void testExactCategoryMatchStrategy() {
         MatchScoringStrategy strategy = new ExactCategoryMatchStrategy();
-        LostItem lost = store.findLostItemById("LOST-1001");
-        FoundItem foundSameCat = store.findFoundItemById("FOUND-2001");
-        FoundItem foundDiffCat = store.findFoundItemById("FOUND-2003"); // Books
+        LostItem lost = store.findLostItemById("LOST-1001").orElseThrow();
+        FoundItem foundSameCat = store.findFoundItemById("FOUND-2001").orElseThrow();
+        FoundItem foundDiffCat = store.findFoundItemById("FOUND-2003").orElseThrow();
 
         double sameScore = strategy.calculateScore(lost, foundSameCat);
         double diffScore = strategy.calculateScore(lost, foundDiffCat);
@@ -128,7 +126,7 @@ public class CampusLostAndFoundTest {
     }
 
     @Test
-    @DisplayName("FR7 & FR8: Expiry scan batches 65-day item and updates analytics")
+    @DisplayName("FR7 & FR8: Expiry scan batches 65-day item and updates Stream analytics")
     void testFR7AndFR8Telemetry() {
         List<FoundItem> expired = service.scanAndBatchExpiredItems();
         assertEquals(1, expired.size(), "FOUND-2007 is 65 days old and should be batched");
@@ -137,5 +135,24 @@ public class CampusLostAndFoundTest {
         LostAndFoundService.AnalyticsReport report = service.generateAnalyticsReport();
         assertEquals(1, report.itemsBatchedForDonation);
         assertTrue(report.totalFoundItems >= 7);
+
+        Map<String, Long> byCategory = service.getLostItemsCountByCategory();
+        assertEquals(2L, byCategory.get("ELECTRONICS"));
+
+        DoubleSummaryStatistics valuationStats = service.getLostItemValuationStatistics();
+        assertEquals(7, valuationStats.getCount());
+        assertTrue(service.getJoinedActiveCategories().contains("ELECTRONICS"));
+    }
+
+    @Test
+    @DisplayName("Day 15: Optional find-by-id and java.time expiry/timezone calculations")
+    void testOptionalAndJavaTime() {
+        assertTrue(store.findLostItemById("LOST-9999").isEmpty());
+        assertTrue(store.findFoundItemById("FOUND-9999").isEmpty());
+        assertTrue(store.findClaimById("CLM-3000").isPresent());
+
+        long daysLeft = service.getDaysUntilExpiry("FOUND-2007", LocalDate.now());
+        assertTrue(daysLeft < 0, "65-day-old item should have negative days remaining");
+        assertTrue(service.formatTimestampInIstAndUtc(LocalDateTime.of(2026, 12, 2, 12, 0)).contains("IST"));
     }
 }

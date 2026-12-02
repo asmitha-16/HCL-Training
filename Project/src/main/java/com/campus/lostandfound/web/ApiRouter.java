@@ -207,7 +207,7 @@ public class ApiRouter {
 
             // M3: Matching Engine (FR3 / NFR-P2 & Catalog GET /api/v1/lost/{id}/matches)
             if ("GET".equalsIgnoreCase(method) && ("/api/items/matches".equals(path) || (path.startsWith("/api/v1/lost/") && path.endsWith("/matches")))) {
-                String reportId = extractQueryParam(query, "reportId");
+                String reportId = extractQueryParam(query, "reportId").orElse("");
                 if (path.startsWith("/api/v1/lost/") && path.endsWith("/matches")) {
                     reportId = path.substring("/api/v1/lost/".length(), path.length() - "/matches".length());
                 }
@@ -234,10 +234,7 @@ public class ApiRouter {
 
             // M4: Claims (FR4 & FR6 & Catalog POST /api/v1/found/{id}/claims)
             if ("GET".equalsIgnoreCase(method) && "/api/claims".equals(path)) {
-                String userId = extractQueryParam(query, "userId");
-                List<Claim> list = (userId != null && !userId.isBlank())
-                        ? claimService.getClaimsForUser(userId)
-                        : claimService.getAllClaims();
+                List<Claim> list = extractQueryParam(query, "userId").filter(u -> !u.isBlank()).map(claimService::getClaimsForUser).orElseGet(claimService::getAllClaims);
                 return jsonResponse(200, serializeClaims(list));
             }
 
@@ -340,10 +337,7 @@ public class ApiRouter {
 
             // Notifications
             if ("GET".equalsIgnoreCase(method) && "/api/notifications".equals(path)) {
-                String userId = extractQueryParam(query, "userId");
-                List<Notification> list = (userId != null && !userId.isBlank())
-                        ? notificationService.getNotificationsForUser(userId)
-                        : notificationService.getAllNotifications();
+                List<Notification> list = extractQueryParam(query, "userId").filter(u -> !u.isBlank()).map(notificationService::getNotificationsForUser).orElseGet(notificationService::getAllNotifications);
                 return jsonResponse(200, serializeNotifications(list));
             }
 
@@ -374,15 +368,15 @@ public class ApiRouter {
         return new HttpResponse(code, "application/json; charset=utf-8", body);
     }
 
-    private String extractQueryParam(String query, String param) {
-        if (query == null || query.isBlank()) return null;
-        for (String pair : query.split("&")) {
-            String[] kv = pair.split("=");
-            if (kv.length == 2 && kv[0].equalsIgnoreCase(param)) {
-                return kv[1];
-            }
+    private Optional<String> extractQueryParam(String query, String param) {
+        if (query == null || query.isBlank()) {
+            return Optional.empty();
         }
-        return null;
+        return Arrays.stream(query.split("&"))
+                .map(pair -> pair.split("="))
+                .filter(kv -> kv.length == 2 && kv[0].equalsIgnoreCase(param))
+                .map(kv -> kv[1])
+                .findFirst();
     }
 
     private List<VerificationAnswer> parseAnswers(Map<String, String> data) {

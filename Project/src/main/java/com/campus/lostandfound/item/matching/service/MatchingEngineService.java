@@ -24,7 +24,12 @@ public class MatchingEngineService {
     private final Map<String, MatchSuggestion> suggestionsById = new ConcurrentHashMap<>();
     private final AtomicInteger suggestionCounter = new AtomicInteger(1000);
     private final ExecutorService matchingExecutor = Executors.newFixedThreadPool(
-            Math.max(2, Runtime.getRuntime().availableProcessors())
+            Math.max(2, Runtime.getRuntime().availableProcessors()),
+            runnable -> {
+                Thread t = new Thread(runnable, "matching-engine-worker");
+                t.setDaemon(true);
+                return t;
+            }
     );
 
     public MatchingEngineService(NotificationService notificationService) {
@@ -45,24 +50,18 @@ public class MatchingEngineService {
             double scoreThreshold) {
 
         return CompletableFuture.supplyAsync(() -> {
-            long startTime = System.nanoTime();
-
             // Streams sorting by score (descending)
             List<MatchResult> results = candidates.stream()
-                    .filter(item -> isItemEligibleForMatch(item))
+                    .filter(this::isItemEligibleForMatch)
                     .map(item -> scoringStrategy.calculateScore(report, item))
                     .filter(result -> result.overallScore() >= scoreThreshold)
                     .sorted(Comparator.comparingDouble(MatchResult::overallScore).reversed())
                     .toList();
 
-            long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
-
             // Record suggestions and trigger notifications
-            for (MatchResult res : results) {
-                if (res.overallScore() >= 0.50) {
-                    recordAndNotifySuggestion(report, res.foundItem(), res);
-                }
-            }
+            results.stream()
+                    .filter(res -> res.overallScore() >= 0.50)
+                    .forEach(res -> recordAndNotifySuggestion(report, res.foundItem(), res));
 
             return results;
         }, matchingExecutor);
@@ -79,17 +78,15 @@ public class MatchingEngineService {
         return CompletableFuture.supplyAsync(() -> {
             // Streams sorting by score (descending)
             List<MatchResult> results = lostCandidates.stream()
-                    .filter(report -> isReportEligibleForMatch(report))
+                    .filter(this::isReportEligibleForMatch)
                     .map(report -> scoringStrategy.calculateScore(report, item))
                     .filter(result -> result.overallScore() >= scoreThreshold)
                     .sorted(Comparator.comparingDouble(MatchResult::overallScore).reversed())
                     .toList();
 
-            for (MatchResult res : results) {
-                if (res.overallScore() >= 0.50) {
-                    recordAndNotifySuggestion(res.lostReport(), item, res);
-                }
-            }
+            results.stream()
+                    .filter(res -> res.overallScore() >= 0.50)
+                    .forEach(res -> recordAndNotifySuggestion(res.lostReport(), item, res));
 
             return results;
         }, matchingExecutor);
@@ -129,6 +126,13 @@ public class MatchingEngineService {
 
     public List<MatchSuggestion> getAllSuggestions() {
         return new ArrayList<>(suggestionsById.values());
+    }
+
+    public Optional<MatchSuggestion> getSuggestionById(String suggestionId) {
+        if (suggestionId == null || suggestionId.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(suggestionsById.get(suggestionId));
     }
 
     public List<MatchSuggestion> getSuggestionsForReport(String reportId) {
