@@ -12,6 +12,7 @@ import com.campus.lostandfound.model.role.Admin;
 import com.campus.lostandfound.model.role.SecurityDesk;
 import com.campus.lostandfound.model.role.Staff;
 import com.campus.lostandfound.model.role.Student;
+import com.campus.lostandfound.model.status.ItemStatus;
 import com.campus.lostandfound.store.CampusDataStore;
 import com.campus.lostandfound.strategy.MatchResult;
 import com.campus.lostandfound.strategy.MatchScoringStrategy;
@@ -179,7 +180,7 @@ public class LostAndFoundService {
                 .collect(Collectors.toList());
 
         if (!matches.isEmpty()) {
-            lostItem.setStatus(Constants.STATUS_MATCHED);
+            lostItem.setSealedStatus(new ItemStatus.Matched(matches.get(0).score()));
         }
 
         return matches;
@@ -438,41 +439,27 @@ public class LostAndFoundService {
     }
 
     private NotificationDispatchResult dispatchSingleNotification(String recipient, String subject, String body) {
-        if (recipient == null || recipient.isBlank() || "invalid_channel".equalsIgnoreCase(recipient.trim())) {
+        if (recipient == null || recipient.isBlank() || "invalid_channel".equalsIgnoreCase(recipient.strip())) {
             throw new IllegalArgumentException("Invalid notification recipient: " + recipient);
         }
-        return new NotificationDispatchResult(recipient.trim(), true, "Sent '" + subject + "' -> " + body);
+        String formattedTemplate = NotificationTemplateService.formatBulkAlertBody(subject, body);
+        return new NotificationDispatchResult(recipient.strip(), true, formattedTemplate);
     }
 
     public record NotificationDispatchResult(String recipient, boolean delivered, String summary) {}
 
     /**
-     * Immutable DTO representing FR8 recovery telemetry.
+     * Immutable Java record representing FR8 recovery telemetry (Day 17: DTO converted to record).
      */
-    public static class AnalyticsReport {
-        public final int totalLostReports;
-        public final int totalFoundItems;
-        public final int itemsInCustody;
-        public final int claimsApproved;
-        public final int itemsHandedOver;
-        public final int itemsBatchedForDonation;
-        public final int pendingClaimsInQueue;
-        public final int highValueItemsReported;
-        public final double recoveryRatePercentage;
-
-        public AnalyticsReport(int totalLostReports, int totalFoundItems, int itemsInCustody,
-                               int claimsApproved, int itemsHandedOver, int itemsBatchedForDonation,
-                               int pendingClaimsInQueue, int highValueItemsReported,
-                               double recoveryRatePercentage) {
-            this.totalLostReports = totalLostReports;
-            this.totalFoundItems = totalFoundItems;
-            this.itemsInCustody = itemsInCustody;
-            this.claimsApproved = claimsApproved;
-            this.itemsHandedOver = itemsHandedOver;
-            this.itemsBatchedForDonation = itemsBatchedForDonation;
-            this.pendingClaimsInQueue = pendingClaimsInQueue;
-            this.highValueItemsReported = highValueItemsReported;
-            this.recoveryRatePercentage = recoveryRatePercentage;
-        }
-    }
+    public record AnalyticsReport(
+            int totalLostReports,
+            int totalFoundItems,
+            int itemsInCustody,
+            int claimsApproved,
+            int itemsHandedOver,
+            int itemsBatchedForDonation,
+            int pendingClaimsInQueue,
+            int highValueItemsReported,
+            double recoveryRatePercentage
+    ) {}
 }

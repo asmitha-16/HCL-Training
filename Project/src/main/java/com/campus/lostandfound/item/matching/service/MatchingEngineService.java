@@ -7,6 +7,7 @@ import com.campus.lostandfound.item.matching.strategy.WeightedMatchScoringStrate
 import com.campus.lostandfound.item.model.FoundItem;
 import com.campus.lostandfound.item.model.LostReport;
 import com.campus.lostandfound.notification.service.NotificationService;
+import com.campus.lostandfound.notification.service.NotificationTemplates;
 
 import java.time.Instant;
 import java.util.*;
@@ -161,7 +162,7 @@ public class MatchingEngineService {
 
         if (notificationService != null) {
             String title = "Match Suggested: " + item.title() + " (" + (int)(res.overallScore() * 100) + "% match)";
-            String msg = "A found item matching your lost report #" + report.id() + " was logged at " + item.locationId() + ". Confidence: " + res.confidenceLevel();
+            String msg = NotificationTemplates.matchSuggested(report.id(), item.locationId(), res.confidenceLevel());
             notificationService.sendNotification(report.reporterUserId(), title, msg, "MATCH_SUGGESTION", suggestionId);
         }
     }

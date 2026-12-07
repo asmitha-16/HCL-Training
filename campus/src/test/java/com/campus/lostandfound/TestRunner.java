@@ -5,7 +5,9 @@ import com.campus.lostandfound.exception.BusinessRuleViolationException;
 import com.campus.lostandfound.exception.ItemAlreadyClaimedException;
 import com.campus.lostandfound.model.FoundItem;
 import com.campus.lostandfound.model.LostItem;
+import com.campus.lostandfound.model.status.ItemStatus;
 import com.campus.lostandfound.service.LostAndFoundService;
+import com.campus.lostandfound.service.NotificationTemplateService;
 import com.campus.lostandfound.store.CampusDataStore;
 import com.campus.lostandfound.strategy.ExactCategoryMatchStrategy;
 import com.campus.lostandfound.strategy.MatchResult;
@@ -44,6 +46,7 @@ public class TestRunner {
         testDay14StreamsAndCollectors();
         testDay15OptionalAndJavaTime();
         testDay16CompletableFutureConcurrency();
+        testDay17ModernJavaFeatures();
 
         System.out.println("===============================================================================");
         System.out.println("  TOTAL TESTS: " + (passed + failed) + " | PASSED: " + passed + " | FAILED: " + failed);
@@ -190,7 +193,7 @@ public class TestRunner {
                 throw new AssertionError("Expected FOUND-2007 to be batched for donation");
             }
             LostAndFoundService.AnalyticsReport r = service.generateAnalyticsReport();
-            if (r.itemsBatchedForDonation != 1) throw new AssertionError("Expected 1 batched item in analytics report");
+            if (r.itemsBatchedForDonation() != 1) throw new AssertionError("Expected 1 batched item in analytics report");
             pass("FR7 & FR8: 60-day expiry scan batched FOUND-2007 and telemetry report generated");
         } catch (Throwable t) {
             fail("FR7 & FR8 Telemetry", t);
@@ -296,6 +299,42 @@ public class TestRunner {
             pass("Day 16 Concurrency: CompletableFuture.allOf parallel match check & resilient bulk notifications verified");
         } catch (Throwable t) {
             fail("Day 16 CompletableFuture Concurrency", t);
+        }
+    }
+
+    private static void testDay17ModernJavaFeatures() {
+        try {
+            if (!MatchResult.class.isRecord() || !LostAndFoundService.AnalyticsReport.class.isRecord()) {
+                throw new AssertionError("MatchResult and AnalyticsReport must be Java records");
+            }
+            if (!ItemStatus.class.isSealed()) {
+                throw new AssertionError("ItemStatus must be a sealed interface");
+            }
+
+            ItemStatus approved = ItemStatus.fromCode("claim_approved");
+            if (!approved.isLockedForClaims() || !approved.displayLabel().contains("Approved")) {
+                throw new AssertionError("Switch expression behavior on sealed ItemStatus failed");
+            }
+
+            String notice = NotificationTemplateService.formatStatusNotification(
+                    "  Asmitha B  ", "FOUND-2001", "  MacBook Air M2  ", approved);
+            if (!notice.contains("[CAMPUS LOST & FOUND]") || !notice.contains("Recipient : Asmitha B")) {
+                throw new AssertionError("Text block notification template formatting failed");
+            }
+
+            boolean immutableBlocked = false;
+            try {
+                Constants.CATEGORIES.add("ILLEGAL_CATEGORY");
+            } catch (UnsupportedOperationException expected) {
+                immutableBlocked = true;
+            }
+            if (!immutableBlocked) {
+                throw new AssertionError("Expected UnsupportedOperationException on List.of Constants.CATEGORIES");
+            }
+
+            pass("Day 17 Modern Java: Records, sealed ItemStatus + switch expressions, text blocks & List.of verified");
+        } catch (Throwable t) {
+            fail("Day 17 Modern Java Features", t);
         }
     }
 

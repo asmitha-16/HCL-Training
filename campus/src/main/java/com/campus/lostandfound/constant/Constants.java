@@ -1,8 +1,6 @@
 package com.campus.lostandfound.constant;
 
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -34,8 +32,8 @@ public final class Constants {
     public static final String STATUS_HANDED_OVER = "HANDED_OVER";
     public static final String STATUS_BATCHED_FOR_DONATION = "BATCHED_FOR_DONATION";
 
-    // Allowed Standard Categories
-    public static final List<String> CATEGORIES = Collections.unmodifiableList(Arrays.asList(
+    // Allowed Standard Categories (Immutable via List.of)
+    public static final List<String> CATEGORIES = List.of(
             "ELECTRONICS",
             "BOOKS_STATIONERY",
             "CLOTHING_ACCESSORIES",
@@ -43,10 +41,10 @@ public final class Constants {
             "KEYS",
             "SPORTS_EQUIPMENT",
             "OTHER"
-    ));
+    );
 
-    // Valid Campus Locations
-    public static final List<String> LOCATIONS = Collections.unmodifiableList(Arrays.asList(
+    // Valid Campus Locations (Immutable via List.of)
+    public static final List<String> LOCATIONS = List.of(
             "Main Library - 1st Floor Reading Room",
             "Science Block - Lab 302",
             "Engineering Quad - Open Lawn",
@@ -54,10 +52,10 @@ public final class Constants {
             "Indoor Sports Complex - Badminton Court",
             "Hostel Block A - Lobby",
             "Admin Building - Ground Floor Atrium"
-    ));
+    );
 
-    // Storage Custody Lockers
-    public static final List<String> CUSTODY_LOCKERS = Collections.unmodifiableList(Arrays.asList(
+    // Storage Custody Lockers (Immutable via List.of)
+    public static final List<String> CUSTODY_LOCKERS = List.of(
             "LOCKER-SEC-A01",
             "LOCKER-SEC-A02",
             "LOCKER-SEC-B01",
@@ -65,7 +63,7 @@ public final class Constants {
             "LOCKER-SEC-C01",
             "LOCKER-SEC-C02",
             "LOCKER-SEC-D01"
-    ));
+    );
 
     // ==========================================
     // 1 Week of Sample Data in Arrays (Day 1 - Day 7)

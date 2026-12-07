@@ -2,21 +2,26 @@ package com.campus.lostandfound.strategy;
 
 import com.campus.lostandfound.model.FoundItem;
 
+import java.util.Objects;
+
 /**
- * Data holder representing a match evaluation result between a lost item and a candidate found item.
+ * Immutable Java record representing a match evaluation result between a lost item
+ * and a candidate found item (Day 17: DTO-like class converted to record).
  */
-public class MatchResult implements Comparable<MatchResult> {
+public record MatchResult(FoundItem foundItem, double score, String strategyUsed)
+        implements Comparable<MatchResult> {
 
-    private final FoundItem foundItem;
-    private final double score;
-    private final String strategyUsed;
-
-    public MatchResult(FoundItem foundItem, double score, String strategyUsed) {
-        this.foundItem = foundItem;
-        this.score = score;
-        this.strategyUsed = strategyUsed;
+    public MatchResult {
+        Objects.requireNonNull(foundItem, "foundItem must not be null");
+        if (score < 0.0 || score > 1.0) {
+            throw new IllegalArgumentException("Match score must be between 0.0 and 1.0, got: " + score);
+        }
+        strategyUsed = (strategyUsed == null || strategyUsed.isBlank())
+                ? "DefaultMatchStrategy"
+                : strategyUsed.strip();
     }
 
+    // Backward-compatible accessor delegates for existing callers
     public FoundItem getFoundItem() {
         return foundItem;
     }
@@ -42,7 +47,6 @@ public class MatchResult implements Comparable<MatchResult> {
 
     @Override
     public int compareTo(MatchResult other) {
-        // Descending order by score
         return Double.compare(other.score, this.score);
     }
 

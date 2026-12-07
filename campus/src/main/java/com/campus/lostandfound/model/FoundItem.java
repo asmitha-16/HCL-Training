@@ -3,6 +3,7 @@ package com.campus.lostandfound.model;
 import com.campus.lostandfound.constant.Constants;
 import com.campus.lostandfound.exception.BusinessRuleViolationException;
 import com.campus.lostandfound.model.base.BaseEntity;
+import com.campus.lostandfound.model.status.ItemStatus;
 
 import java.time.LocalDate;
 
@@ -19,27 +20,27 @@ public class FoundItem extends BaseEntity {
     private String secretIdentificationFeature; // Confidential attribute used for verification quiz
     private String photoReference;
     private String finderUsername;
-    private String status;
+    private ItemStatus sealedStatus;
     private LocalDate expiryDate;
     private String approvedClaimId;
 
     public FoundItem() {
         super();
-        this.status = Constants.STATUS_IN_CUSTODY;
+        this.sealedStatus = new ItemStatus.InCustody("LOCKER-UNASSIGNED");
     }
 
     public FoundItem(String id, String title, String category, String location, LocalDate foundDate,
                      String lockerNumber, String secretIdentificationFeature, String finderUsername) {
         super(id);
         validate(title, category, location, foundDate, lockerNumber);
-        this.title = title;
-        this.category = category;
-        this.location = location;
+        this.title = title.strip();
+        this.category = category.strip();
+        this.location = location.strip();
         this.foundDate = foundDate;
-        this.lockerNumber = lockerNumber;
-        this.secretIdentificationFeature = secretIdentificationFeature;
-        this.finderUsername = finderUsername;
-        this.status = Constants.STATUS_IN_CUSTODY;
+        this.lockerNumber = lockerNumber.strip();
+        this.secretIdentificationFeature = secretIdentificationFeature == null ? null : secretIdentificationFeature.strip();
+        this.finderUsername = finderUsername == null ? null : finderUsername.strip();
+        this.sealedStatus = new ItemStatus.InCustody(this.lockerNumber);
         this.expiryDate = foundDate.plusDays(Constants.EXPIRY_DAYS_THRESHOLD);
     }
 
@@ -48,13 +49,13 @@ public class FoundItem extends BaseEntity {
      */
     public static void validate(String title, String category, String location,
                                 LocalDate foundDate, String lockerNumber) {
-        if (title == null || title.trim().isEmpty()) {
+        if (title == null || title.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Title cannot be empty.");
         }
-        if (category == null || category.trim().isEmpty()) {
+        if (category == null || category.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Category is required.");
         }
-        if (location == null || location.trim().isEmpty()) {
+        if (location == null || location.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Discovery location is required.");
         }
         if (foundDate == null) {
@@ -64,7 +65,7 @@ public class FoundItem extends BaseEntity {
             throw new BusinessRuleViolationException("BR-02-DATE",
                     "Invalid found date: Found date cannot be in the future (" + foundDate + ").");
         }
-        if (lockerNumber == null || lockerNumber.trim().isEmpty()) {
+        if (lockerNumber == null || lockerNumber.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Assigned custody locker is required.");
         }
     }
@@ -74,7 +75,7 @@ public class FoundItem extends BaseEntity {
     }
 
     public void setTitle(String title) {
-        this.title = title;
+        this.title = title == null ? null : title.strip();
     }
 
     public String getCategory() {
@@ -82,7 +83,7 @@ public class FoundItem extends BaseEntity {
     }
 
     public void setCategory(String category) {
-        this.category = category;
+        this.category = category == null ? null : category.strip();
     }
 
     public String getLocation() {
@@ -90,7 +91,7 @@ public class FoundItem extends BaseEntity {
     }
 
     public void setLocation(String location) {
-        this.location = location;
+        this.location = location == null ? null : location.strip();
     }
 
     public LocalDate getFoundDate() {
@@ -109,7 +110,7 @@ public class FoundItem extends BaseEntity {
     }
 
     public void setLockerNumber(String lockerNumber) {
-        this.lockerNumber = lockerNumber;
+        this.lockerNumber = lockerNumber == null ? null : lockerNumber.strip();
     }
 
     public String getSecretIdentificationFeature() {
@@ -137,11 +138,19 @@ public class FoundItem extends BaseEntity {
     }
 
     public String getStatus() {
-        return status;
+        return sealedStatus.code();
     }
 
     public void setStatus(String status) {
-        this.status = status;
+        this.sealedStatus = ItemStatus.fromCode(status);
+    }
+
+    public ItemStatus getSealedStatus() {
+        return sealedStatus;
+    }
+
+    public void setSealedStatus(ItemStatus sealedStatus) {
+        this.sealedStatus = sealedStatus != null ? sealedStatus : new ItemStatus.InCustody(lockerNumber);
     }
 
     public LocalDate getExpiryDate() {
@@ -165,14 +174,12 @@ public class FoundItem extends BaseEntity {
     }
 
     public boolean isLockedForClaims() {
-        return Constants.STATUS_CLAIM_APPROVED.equals(status)
-                || Constants.STATUS_HANDED_OVER.equals(status)
-                || Constants.STATUS_BATCHED_FOR_DONATION.equals(status);
+        return sealedStatus.isLockedForClaims();
     }
 
     @Override
     public String toString() {
         return String.format("[%s] %s | Cat: %s | Locker: %s | Found: %s | Expires: %s | Status: %s",
-                getId(), title, category, lockerNumber, foundDate, expiryDate, status);
+                getId(), title, category, lockerNumber, foundDate, expiryDate, getStatus());
     }
 }

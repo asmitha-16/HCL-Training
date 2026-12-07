@@ -100,6 +100,15 @@ public class TestRunner {
             failed++;
         }
 
+        try {
+            Day17ModernJavaTest.run();
+            passed++;
+        } catch (Throwable t) {
+            System.err.println("  [FAIL] Day17ModernJavaTest: " + t.getMessage());
+            t.printStackTrace();
+            failed++;
+        }
+
         System.out.println("===============================================================================");
         System.out.println("  TEST SUITE RESULTS: " + passed + " PASSED, " + failed + " FAILED (TOTAL: " + (passed + failed) + ")");
         System.out.println("===============================================================================");

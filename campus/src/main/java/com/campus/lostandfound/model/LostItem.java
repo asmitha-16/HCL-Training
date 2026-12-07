@@ -3,6 +3,7 @@ package com.campus.lostandfound.model;
 import com.campus.lostandfound.constant.Constants;
 import com.campus.lostandfound.exception.BusinessRuleViolationException;
 import com.campus.lostandfound.model.base.BaseEntity;
+import com.campus.lostandfound.model.status.ItemStatus;
 
 import java.time.LocalDate;
 
@@ -20,11 +21,11 @@ public class LostItem extends BaseEntity {
     private String distinctiveFeatures;
     private double estimatedValue;
     private String reporterUsername;
-    private String status;
+    private ItemStatus sealedStatus;
 
     public LostItem() {
         super();
-        this.status = Constants.STATUS_REPORTED;
+        this.sealedStatus = new ItemStatus.Reported("Open lost report");
     }
 
     public LostItem(String id, String title, String category, String location, LocalDate lostDate,
@@ -32,16 +33,16 @@ public class LostItem extends BaseEntity {
                     String reporterUsername) {
         super(id);
         validate(title, category, location, lostDate, estimatedValue);
-        this.title = title;
-        this.category = category;
-        this.location = location;
+        this.title = title.strip();
+        this.category = category.strip();
+        this.location = location.strip();
         this.lostDate = lostDate;
-        this.brand = brand;
-        this.color = color;
-        this.distinctiveFeatures = distinctiveFeatures;
+        this.brand = brand == null ? null : brand.strip();
+        this.color = color == null ? null : color.strip();
+        this.distinctiveFeatures = distinctiveFeatures == null ? null : distinctiveFeatures.strip();
         this.estimatedValue = estimatedValue;
-        this.reporterUsername = reporterUsername;
-        this.status = Constants.STATUS_REPORTED;
+        this.reporterUsername = reporterUsername == null ? null : reporterUsername.strip();
+        this.sealedStatus = new ItemStatus.Reported("Reported by " + this.reporterUsername);
     }
 
     /**
@@ -49,13 +50,13 @@ public class LostItem extends BaseEntity {
      */
     public static void validate(String title, String category, String location,
                                 LocalDate lostDate, double estimatedValue) {
-        if (title == null || title.trim().isEmpty()) {
+        if (title == null || title.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Title cannot be empty.");
         }
-        if (category == null || category.trim().isEmpty()) {
+        if (category == null || category.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Category is required.");
         }
-        if (location == null || location.trim().isEmpty()) {
+        if (location == null || location.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Location is required.");
         }
         if (lostDate == null) {
@@ -80,7 +81,7 @@ public class LostItem extends BaseEntity {
     }
 
     public void setTitle(String title) {
-        this.title = title;
+        this.title = title == null ? null : title.strip();
     }
 
     public String getCategory() {
@@ -88,7 +89,7 @@ public class LostItem extends BaseEntity {
     }
 
     public void setCategory(String category) {
-        this.category = category;
+        this.category = category == null ? null : category.strip();
     }
 
     public String getLocation() {
@@ -96,7 +97,7 @@ public class LostItem extends BaseEntity {
     }
 
     public void setLocation(String location) {
-        this.location = location;
+        this.location = location == null ? null : location.strip();
     }
 
     public LocalDate getLostDate() {
@@ -148,11 +149,19 @@ public class LostItem extends BaseEntity {
     }
 
     public String getStatus() {
-        return status;
+        return sealedStatus.code();
     }
 
     public void setStatus(String status) {
-        this.status = status;
+        this.sealedStatus = ItemStatus.fromCode(status);
+    }
+
+    public ItemStatus getSealedStatus() {
+        return sealedStatus;
+    }
+
+    public void setSealedStatus(ItemStatus sealedStatus) {
+        this.sealedStatus = sealedStatus != null ? sealedStatus : new ItemStatus.Reported("Open");
     }
 
     public boolean isHighValue() {
@@ -162,6 +171,6 @@ public class LostItem extends BaseEntity {
     @Override
     public String toString() {
         return String.format("[%s] %s | Cat: %s | Loc: %s | Date: %s | Val: $%.2f | Status: %s",
-                getId(), title, category, location, lostDate, estimatedValue, status);
+                getId(), title, category, location, lostDate, estimatedValue, getStatus());
     }
 }

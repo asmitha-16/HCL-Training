@@ -5,6 +5,7 @@ import com.campus.lostandfound.claim.model.Claim;
 import com.campus.lostandfound.claim.model.Handover;
 import com.campus.lostandfound.common.feign.ItemServiceClient;
 import com.campus.lostandfound.notification.service.NotificationService;
+import com.campus.lostandfound.notification.service.NotificationTemplates;
 
 import java.time.Instant;
 import java.util.*;
@@ -110,7 +111,7 @@ public class HandoverService {
         notificationService.sendNotification(
                 claim.claimantUserId(),
                 "Handover Complete: Item Returned!",
-                "Your item #" + claim.foundItemId() + " has been successfully returned. Thank you for using Campus Lost & Found.",
+                NotificationTemplates.handoverCompleted(claim.foundItemId(), handoverId, cmd.recipientName()),
                 "HANDOVER_SUCCESS",
                 handoverId
         );

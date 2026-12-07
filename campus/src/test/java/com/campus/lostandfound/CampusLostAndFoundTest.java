@@ -7,7 +7,9 @@ import com.campus.lostandfound.exception.VerificationFailedException;
 import com.campus.lostandfound.model.Claim;
 import com.campus.lostandfound.model.FoundItem;
 import com.campus.lostandfound.model.LostItem;
+import com.campus.lostandfound.model.status.ItemStatus;
 import com.campus.lostandfound.service.LostAndFoundService;
+import com.campus.lostandfound.service.NotificationTemplateService;
 import com.campus.lostandfound.store.CampusDataStore;
 import com.campus.lostandfound.strategy.ExactCategoryMatchStrategy;
 import com.campus.lostandfound.strategy.MatchResult;
@@ -133,8 +135,8 @@ public class CampusLostAndFoundTest {
         assertEquals("FOUND-2007", expired.get(0).getId());
 
         LostAndFoundService.AnalyticsReport report = service.generateAnalyticsReport();
-        assertEquals(1, report.itemsBatchedForDonation);
-        assertTrue(report.totalFoundItems >= 7);
+        assertEquals(1, report.itemsBatchedForDonation());
+        assertTrue(report.totalFoundItems() >= 7);
 
         Map<String, Long> byCategory = service.getLostItemsCountByCategory();
         assertEquals(2L, byCategory.get("ELECTRONICS"));
@@ -178,5 +180,21 @@ public class CampusLostAndFoundTest {
         assertEquals(2, outcomes.size());
         assertTrue(outcomes.get(0).delivered());
         assertFalse(outcomes.get(1).delivered());
+    }
+
+    @Test
+    @DisplayName("Day 17: Records, sealed ItemStatus with switch expressions, text blocks, and List.of immutability")
+    void testModernJavaFeatures() {
+        assertTrue(MatchResult.class.isRecord());
+        assertTrue(LostAndFoundService.AnalyticsReport.class.isRecord());
+        assertTrue(ItemStatus.class.isSealed());
+
+        ItemStatus approved = ItemStatus.fromCode("claim_approved");
+        assertTrue(approved.isLockedForClaims());
+
+        String notice = NotificationTemplateService.formatStatusNotification(
+                "  Asmitha B  ", "FOUND-2001", "  MacBook Air M2  ", approved);
+        assertTrue(notice.contains("Recipient : Asmitha B"));
+        assertThrows(UnsupportedOperationException.class, () -> Constants.CATEGORIES.add("INVALID"));
     }
 }

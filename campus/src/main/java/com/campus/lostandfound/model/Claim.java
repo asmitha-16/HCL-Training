@@ -1,8 +1,8 @@
 package com.campus.lostandfound.model;
 
-import com.campus.lostandfound.constant.Constants;
 import com.campus.lostandfound.exception.BusinessRuleViolationException;
 import com.campus.lostandfound.model.base.BaseEntity;
+import com.campus.lostandfound.model.status.ItemStatus;
 
 import java.time.LocalDate;
 
@@ -15,7 +15,7 @@ public class Claim extends BaseEntity {
     private String claimantUsername;
     private String quizAnswerSecret; // The claimant's answer to the verification question
     private String proofDescription;
-    private String status;
+    private ItemStatus sealedStatus;
     private LocalDate claimDate;
     private String reviewedBy;
     private String reviewRemarks;
@@ -23,7 +23,7 @@ public class Claim extends BaseEntity {
 
     public Claim() {
         super();
-        this.status = Constants.STATUS_CLAIM_PENDING;
+        this.sealedStatus = new ItemStatus.ClaimPending("PENDING");
         this.claimDate = LocalDate.now();
     }
 
@@ -31,22 +31,22 @@ public class Claim extends BaseEntity {
                  String quizAnswerSecret, String proofDescription) {
         super(id);
         validate(foundItemId, claimantUsername, quizAnswerSecret);
-        this.foundItemId = foundItemId;
-        this.claimantUsername = claimantUsername;
-        this.quizAnswerSecret = quizAnswerSecret;
-        this.proofDescription = proofDescription;
-        this.status = Constants.STATUS_CLAIM_PENDING;
+        this.foundItemId = foundItemId.strip();
+        this.claimantUsername = claimantUsername.strip();
+        this.quizAnswerSecret = quizAnswerSecret.strip();
+        this.proofDescription = proofDescription == null ? null : proofDescription.strip();
+        this.sealedStatus = new ItemStatus.ClaimPending(id);
         this.claimDate = LocalDate.now();
     }
 
     public static void validate(String foundItemId, String claimantUsername, String quizAnswerSecret) {
-        if (foundItemId == null || foundItemId.trim().isEmpty()) {
+        if (foundItemId == null || foundItemId.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Target Found Item ID is required.");
         }
-        if (claimantUsername == null || claimantUsername.trim().isEmpty()) {
+        if (claimantUsername == null || claimantUsername.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL", "Claimant username is required.");
         }
-        if (quizAnswerSecret == null || quizAnswerSecret.trim().isEmpty()) {
+        if (quizAnswerSecret == null || quizAnswerSecret.isBlank()) {
             throw new BusinessRuleViolationException("BR-02-VAL",
                     "Verification challenge answer is required for ownership authentication.");
         }
@@ -85,11 +85,19 @@ public class Claim extends BaseEntity {
     }
 
     public String getStatus() {
-        return status;
+        return sealedStatus.code();
     }
 
     public void setStatus(String status) {
-        this.status = status;
+        this.sealedStatus = ItemStatus.fromCode(status);
+    }
+
+    public ItemStatus getSealedStatus() {
+        return sealedStatus;
+    }
+
+    public void setSealedStatus(ItemStatus sealedStatus) {
+        this.sealedStatus = sealedStatus != null ? sealedStatus : new ItemStatus.ClaimPending(getId());
     }
 
     public LocalDate getClaimDate() {
@@ -127,6 +135,6 @@ public class Claim extends BaseEntity {
     @Override
     public String toString() {
         return String.format("[%s] Claim on Item: %s by %s | Date: %s | Status: %s",
-                getId(), foundItemId, claimantUsername, claimDate, status);
+                getId(), foundItemId, claimantUsername, claimDate, getStatus());
     }
 }

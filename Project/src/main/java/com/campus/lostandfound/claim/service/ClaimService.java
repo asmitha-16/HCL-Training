@@ -4,7 +4,9 @@ import com.campus.lostandfound.claim.audit.AuditTrailService;
 import com.campus.lostandfound.claim.model.Claim;
 import com.campus.lostandfound.common.feign.ItemServiceClient;
 import com.campus.lostandfound.common.model.Dtos.VerificationAnswer;
+import com.campus.lostandfound.common.status.ClaimStatus;
 import com.campus.lostandfound.notification.service.NotificationService;
+import com.campus.lostandfound.notification.service.NotificationTemplates;
 
 import java.time.Instant;
 import java.util.*;
@@ -97,7 +99,7 @@ public class ClaimService {
         notificationService.sendNotification(
                 "USR-SEC-01",
                 "New Claim Submitted: #" + claimId,
-                "Claimant " + req.claimantName() + " answered verification questions for item #" + req.foundItemId() + ". Ready for desk review.",
+                NotificationTemplates.claimSubmitted(req.claimantName(), req.foundItemId(), req.answers() != null ? req.answers().size() : 0),
                 "CLAIM_UPDATE",
                 claimId
         );
@@ -133,7 +135,7 @@ public class ClaimService {
 
             // Register approved claim
             approvedClaimByItemId.put(claim.foundItemId(), claimId);
-            Claim approved = claim.withStatus("APPROVED", officerNotes != null ? officerNotes : "Verified by security desk", officerId);
+            Claim approved = claim.withStatus(new ClaimStatus.Approved(officerId, Instant.now()), officerNotes != null ? officerNotes : "Verified by security desk", officerId);
             claimsById.put(claimId, approved);
 
             // Feign Client update: item-service status -> CLAIM_APPROVED
@@ -180,7 +182,7 @@ public class ClaimService {
             notificationService.sendNotification(
                     claim.claimantUserId(),
                     "Claim Approved! Collect Item at Security Desk",
-                    "Your claim #" + claimId + " has been approved! Please visit the Security Desk with your ID for physical handover.",
+                    NotificationTemplates.claimApproved(claimId, officerId),
                     "HANDOVER_READY",
                     claimId
             );
@@ -193,7 +195,7 @@ public class ClaimService {
         Claim claim = claimsById.get(claimId);
         if (claim == null) throw new NoSuchElementException("Claim not found: " + claimId);
 
-        Claim rejected = claim.withStatus("REJECTED", reason, officerId);
+        Claim rejected = claim.withStatus(new ClaimStatus.Rejected(reason, Instant.now()), reason, officerId);
         claimsById.put(claimId, rejected);
 
         auditTrail.recordEvent(
@@ -211,7 +213,7 @@ public class ClaimService {
         notificationService.sendNotification(
                 claim.claimantUserId(),
                 "Claim Update: Additional Verification Required",
-                "Your claim #" + claimId + " was rejected or requires further proof: " + reason,
+                NotificationTemplates.claimRejected(claimId, reason),
                 "CLAIM_UPDATE",
                 claimId
         );
