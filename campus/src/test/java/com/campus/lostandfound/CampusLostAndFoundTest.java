@@ -155,4 +155,28 @@ public class CampusLostAndFoundTest {
         assertTrue(daysLeft < 0, "65-day-old item should have negative days remaining");
         assertTrue(service.formatTimestampInIstAndUtc(LocalDateTime.of(2026, 12, 2, 12, 0)).contains("IST"));
     }
+
+    @Test
+    @DisplayName("Day 16: CompletableFuture parallel availability check & resilient bulk notifications")
+    void testCompletableFutureConcurrency() throws Exception {
+        MatchScoringStrategy strategy = new WeightedMultiFactorMatchStrategy();
+        Map<String, List<MatchResult>> parallelMatches = service
+                .checkParallelAvailabilityAsync(List.of("LOST-1001", "LOST-MISSING"), strategy)
+                .join();
+
+        assertEquals(2, parallelMatches.size());
+        assertFalse(parallelMatches.get("LOST-1001").isEmpty());
+        assertTrue(parallelMatches.get("LOST-MISSING").isEmpty());
+
+        List<LostAndFoundService.NotificationDispatchResult> outcomes = service
+                .sendBulkNotificationsAsync(
+                        List.of("asmitha_student", "invalid_channel"),
+                        "Match Alert",
+                        "Match found in Security Locker")
+                .join();
+
+        assertEquals(2, outcomes.size());
+        assertTrue(outcomes.get(0).delivered());
+        assertFalse(outcomes.get(1).delivered());
+    }
 }

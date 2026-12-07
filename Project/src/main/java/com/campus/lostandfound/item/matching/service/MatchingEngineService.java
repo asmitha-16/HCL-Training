@@ -92,6 +92,48 @@ public class MatchingEngineService {
         }, matchingExecutor);
     }
 
+    public record BatchMatchSummary(
+            int reportsProcessed,
+            int totalMatchesFound,
+            Map<String, List<MatchResult>> matchesByReportId
+    ) {}
+
+    /**
+     * Evaluates multiple lost reports in parallel using CompletableFuture.allOf and thenCombine,
+     * recovering cleanly with exceptionally if any single report fails.
+     */
+    public CompletableFuture<BatchMatchSummary> findMatchesAcrossReportsAsync(
+            List<LostReport> reports,
+            List<FoundItem> candidates,
+            double scoreThreshold) {
+        if (reports == null || reports.isEmpty()) {
+            return CompletableFuture.completedFuture(new BatchMatchSummary(0, 0, Map.of()));
+        }
+
+        List<CompletableFuture<Map.Entry<String, List<MatchResult>>>> futures = reports.stream()
+                .map(report -> findMatchesForLostReportAsync(report, candidates, scoreThreshold)
+                        .thenApply(matches -> Map.entry(report.id(), matches))
+                        .exceptionally(ex -> Map.entry(report != null ? report.id() : "UNKNOWN", List.of())))
+                .toList();
+
+        CompletableFuture<Map<String, List<MatchResult>>> aggregatedFuture = CompletableFuture
+                .allOf(futures.toArray(new CompletableFuture[0]))
+                .thenApply(ignored -> futures.stream()
+                        .map(CompletableFuture::join)
+                        .collect(java.util.stream.Collectors.toMap(
+                                Map.Entry::getKey,
+                                Map.Entry::getValue,
+                                (a, b) -> a,
+                                LinkedHashMap::new
+                        )));
+
+        CompletableFuture<Integer> countFuture = aggregatedFuture.thenApply(map ->
+                map.values().stream().mapToInt(List::size).sum());
+
+        return aggregatedFuture.thenCombine(countFuture,
+                (map, totalMatches) -> new BatchMatchSummary(reports.size(), totalMatches, map));
+    }
+
     private boolean isItemEligibleForMatch(FoundItem item) {
         String code = item.status().code();
         return "IN_CUSTODY".equals(code) || "MATCHED".equals(code) || "CLAIM_PENDING".equals(code);

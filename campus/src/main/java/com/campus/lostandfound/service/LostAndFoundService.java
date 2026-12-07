@@ -31,6 +31,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -41,6 +45,7 @@ import java.util.stream.Collectors;
  * - BR-3: Anti-Fraud Secret Challenge Quiz Verification (FR4/FR6)
  * Day 14: All reports & match pipelines rewritten with Streams + Collectors (no external mutation).
  * Day 15: All find-by-id lookups return Optional; all dates & timezone conversions use java.time.
+ * Day 16: Async parallel match availability checks & resilient bulk notifications via CompletableFuture.
  */
 public class LostAndFoundService {
 
@@ -51,6 +56,14 @@ public class LostAndFoundService {
     private final AtomicInteger lostIdCounter = new AtomicInteger(1008);
     private final AtomicInteger foundIdCounter = new AtomicInteger(2008);
     private final AtomicInteger claimIdCounter = new AtomicInteger(3001);
+    private final ExecutorService asyncExecutor = Executors.newFixedThreadPool(
+            Math.max(2, Runtime.getRuntime().availableProcessors()),
+            runnable -> {
+                Thread t = new Thread(runnable, "campus-async-worker");
+                t.setDaemon(true);
+                return t;
+            }
+    );
 
     public LostAndFoundService(CampusDataStore dataStore) {
         this.dataStore = dataStore;
@@ -370,6 +383,68 @@ public class LostAndFoundService {
     public CampusDataStore getDataStore() {
         return dataStore;
     }
+
+    // =========================================================================
+    // Day 16: CompletableFuture Async Parallel Match Check & Bulk Notifications
+    // =========================================================================
+    public CompletableFuture<List<MatchResult>> findMatchesAsync(String lostItemId, MatchScoringStrategy strategy) {
+        return CompletableFuture
+                .supplyAsync(() -> findMatches(lostItemId, strategy), asyncExecutor)
+                .exceptionally(ex -> List.of());
+    }
+
+    public CompletableFuture<Map<String, List<MatchResult>>> checkParallelAvailabilityAsync(
+            List<String> lostItemIds, MatchScoringStrategy strategy) {
+        if (lostItemIds == null || lostItemIds.isEmpty()) {
+            return CompletableFuture.completedFuture(Map.of());
+        }
+
+        List<CompletableFuture<Map.Entry<String, List<MatchResult>>>> tasks = lostItemIds.stream()
+                .map(id -> CompletableFuture
+                        .supplyAsync(() -> Map.entry(id, findMatches(id, strategy)), asyncExecutor)
+                        .exceptionally(ex -> Map.entry(id, List.of())))
+                .toList();
+
+        return CompletableFuture.allOf(tasks.toArray(new CompletableFuture[0]))
+                .thenApply(ignored -> tasks.stream()
+                        .map(CompletableFuture::join)
+                        .collect(Collectors.toMap(
+                                Map.Entry::getKey,
+                                Map.Entry::getValue,
+                                (a, b) -> a,
+                                LinkedHashMap::new
+                        )));
+    }
+
+    public CompletableFuture<List<NotificationDispatchResult>> sendBulkNotificationsAsync(
+            List<String> recipients, String subject, String bodyTemplate) {
+        if (recipients == null || recipients.isEmpty()) {
+            return CompletableFuture.completedFuture(List.of());
+        }
+
+        List<CompletableFuture<NotificationDispatchResult>> futures = recipients.stream()
+                .map(recipient -> CompletableFuture
+                        .supplyAsync(() -> dispatchSingleNotification(recipient, subject, bodyTemplate), asyncExecutor)
+                        .thenApply(res -> new NotificationDispatchResult(
+                                res.recipient(), res.delivered(), res.summary() + " [Verified]"))
+                        .exceptionally(ex -> {
+                            Throwable root = ex instanceof CompletionException && ex.getCause() != null ? ex.getCause() : ex;
+                            return new NotificationDispatchResult(recipient, false, "Recovered fallback: " + root.getMessage());
+                        }))
+                .toList();
+
+        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                .thenApply(ignored -> futures.stream().map(CompletableFuture::join).toList());
+    }
+
+    private NotificationDispatchResult dispatchSingleNotification(String recipient, String subject, String body) {
+        if (recipient == null || recipient.isBlank() || "invalid_channel".equalsIgnoreCase(recipient.trim())) {
+            throw new IllegalArgumentException("Invalid notification recipient: " + recipient);
+        }
+        return new NotificationDispatchResult(recipient.trim(), true, "Sent '" + subject + "' -> " + body);
+    }
+
+    public record NotificationDispatchResult(String recipient, boolean delivered, String summary) {}
 
     /**
      * Immutable DTO representing FR8 recovery telemetry.

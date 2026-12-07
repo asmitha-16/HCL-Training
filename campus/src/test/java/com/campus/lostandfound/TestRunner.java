@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Standalone verification test runner (zero external dependencies).
@@ -42,6 +43,7 @@ public class TestRunner {
         testFR7AndFR8Telemetry();
         testDay14StreamsAndCollectors();
         testDay15OptionalAndJavaTime();
+        testDay16CompletableFutureConcurrency();
 
         System.out.println("===============================================================================");
         System.out.println("  TOTAL TESTS: " + (passed + failed) + " | PASSED: " + passed + " | FAILED: " + failed);
@@ -254,6 +256,46 @@ public class TestRunner {
             pass("Day 15 Optional & java.time: findById Optional safety, expiry days remaining, and IST/UTC verified");
         } catch (Throwable t) {
             fail("Day 15 Optional & java.time", t);
+        }
+    }
+
+    private static void testDay16CompletableFutureConcurrency() {
+        try {
+            CampusDataStore store = new CampusDataStore();
+            LostAndFoundService service = new LostAndFoundService(store);
+            MatchScoringStrategy strategy = new WeightedMultiFactorMatchStrategy();
+
+            Map<String, List<MatchResult>> parallelMatches = service
+                    .checkParallelAvailabilityAsync(List.of("LOST-1001", "LOST-1002", "LOST-MISSING"), strategy)
+                    .get(5, TimeUnit.SECONDS);
+
+            if (parallelMatches.size() != 3) {
+                throw new AssertionError("Expected 3 report entries from CompletableFuture.allOf");
+            }
+            if (parallelMatches.get("LOST-1001").isEmpty()) {
+                throw new AssertionError("Expected matches for LOST-1001");
+            }
+            if (!parallelMatches.get("LOST-MISSING").isEmpty()) {
+                throw new AssertionError("Expected empty fallback list for missing ID via exceptionally");
+            }
+
+            List<LostAndFoundService.NotificationDispatchResult> notifications = service
+                    .sendBulkNotificationsAsync(
+                            List.of("asmitha_student", "invalid_channel", "officer_murthy"),
+                            "Match Alert",
+                            "Potential custody match available")
+                    .get(5, TimeUnit.SECONDS);
+
+            if (notifications.size() != 3) {
+                throw new AssertionError("Expected 3 notification outcomes");
+            }
+            if (!notifications.get(0).delivered() || notifications.get(1).delivered() || !notifications.get(2).delivered()) {
+                throw new AssertionError("Expected valid channels delivered and invalid_channel recovered safely");
+            }
+
+            pass("Day 16 Concurrency: CompletableFuture.allOf parallel match check & resilient bulk notifications verified");
+        } catch (Throwable t) {
+            fail("Day 16 CompletableFuture Concurrency", t);
         }
     }
 

@@ -91,6 +91,15 @@ public class TestRunner {
             failed++;
         }
 
+        try {
+            AsyncNotificationBatchTest.run();
+            passed++;
+        } catch (Throwable t) {
+            System.err.println("  [FAIL] AsyncNotificationBatchTest: " + t.getMessage());
+            t.printStackTrace();
+            failed++;
+        }
+
         System.out.println("===============================================================================");
         System.out.println("  TEST SUITE RESULTS: " + passed + " PASSED, " + failed + " FAILED (TOTAL: " + (passed + failed) + ")");
         System.out.println("===============================================================================");
