@@ -1,0 +1,88 @@
+﻿=== 1. Initialize Bare Remote & Local Repository ===
+Initialized empty Git repository in C:/Users/ASMITHA/AppData/Local/Temp/hcl-assignment3-git-demo/remote-student-app.git/
+
+Initialized empty Git repository in C:/Users/ASMITHA/AppData/Local/Temp/hcl-assignment3-git-demo/student-record-app/.git/
+[main (root-commit) 9fa4eb0] chore: initialize student record repo with README and .gitignore
+ 4 files changed, 101 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 src/com/hcl/assignment3/Student.java
+ create mode 100644 src/com/hcl/assignment3/StudentRecordApp.java
+branch 'main' set up to track 'origin/main'.
+To C:\Users\ASMITHA\AppData\Local\Temp\hcl-assignment3-git-demo\remote-student-app.git
+ * [new branch]      main -> main
+
+=== 2. Feature Branch Workflow (feature/pass-summary -> main) ===
+Switched to a new branch 'feature/pass-summary'
+[feature/pass-summary 77bd1e4] feat: add pass/fail summary statistics
+ 1 file changed, 5 insertions(+)
+Your branch is up to date with 'origin/main'.
+Switched to branch 'main'
+Merge made by the 'ort' strategy.
+ src/com/hcl/assignment3/StudentRecordApp.java | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+=== 3. Deliberate Merge Conflict (branch-alpha vs branch-beta) ===
+Switched to a new branch 'branch-alpha'
+[branch-alpha f37076f] feat(alpha): update banner to v1.1 Alpha
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+Switched to branch 'main'
+Switched to a new branch 'branch-beta'
+[branch-beta 43e9740] feat(beta): update banner to v1.2 Beta
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+Switched to branch 'main'
+Merge made by the 'ort' strategy.
+ src/com/hcl/assignment3/StudentRecordApp.java | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+Auto-merging src/com/hcl/assignment3/StudentRecordApp.java
+CONFLICT (content): Merge conflict in src/com/hcl/assignment3/StudentRecordApp.java
+Automatic merge failed; fix conflicts and then commit the result.
+
+=== 4. Conflict Markers & Resolution ===
+<<<<<<< HEAD
+    private static final String APP_BANNER = "Student Record Manager v1.1 (Alpha Release)";
+=======
+    private static final String APP_BANNER = "Student Record Manager v1.2 (Beta Release)";
+>>>>>>> branch-beta
+        System.out.println("=================================================================");
+        System.out.println("  " + APP_BANNER);
+        System.out.println("=================================================================");
+[main 9ece9a5] fix(merge): resolve APP_BANNER conflict
+
+=== 5. Remote Push & Collaborator Pull ===
+To C:\Users\ASMITHA\AppData\Local\Temp\hcl-assignment3-git-demo\remote-student-app.git
+   9fa4eb0..9ece9a5  main -> main
+Cloning into 'C:\Users\ASMITHA\AppData\Local\Temp\hcl-assignment3-git-demo\peer-student-app'...
+done.
+[main 2228241] docs: add peer verification note
+ 1 file changed, 1 insertion(+)
+To C:\Users\ASMITHA\AppData\Local\Temp\hcl-assignment3-git-demo\remote-student-app.git
+   9ece9a5..2228241  main -> main
+Updating 9ece9a5..2228241
+Fast-forward
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+From C:\Users\ASMITHA\AppData\Local\Temp\hcl-assignment3-git-demo\remote-student-app
+ * branch            main       -> FETCH_HEAD
+   9ece9a5..2228241  main       -> origin/main
+
+=== 6. Commit History Graph ===
+* 2228241 (HEAD -> main, origin/main) docs: add peer verification note
+*   9ece9a5 fix(merge): resolve APP_BANNER conflict
+|\  
+| * 43e9740 (branch-beta) feat(beta): update banner to v1.2 Beta
+* |   baa2deb merge: integrate branch-alpha into main
+|\ \  
+| |/  
+|/|   
+| * f37076f (branch-alpha) feat(alpha): update banner to v1.1 Alpha
+|/  
+*   85ebb62 merge: integrate feature/pass-summary into main
+|\  
+| * 77bd1e4 (feature/pass-summary) feat: add pass/fail summary statistics
+|/  
+* 9fa4eb0 chore: initialize student record repo with README and .gitignore

@@ -1,10 +1,10 @@
 # Assignment 5 — SQL and Database
 
-A MySQL 8.0 relational database assignment modeling `Student`, `Course`, and `Enrollment` tables with foreign-key constraints, filtering queries, joins, aggregate reports, and ACID transaction handling.
+A MySQL 8.0 & JDBC Maven project modeling `Student`, `Course`, and `Enrollment` tables with foreign-key constraints, filtering queries, joins, aggregate reports, and ACID transaction handling.
 
 ## Requirements Covered
 
-1. **Schema Design (`assignment5.sql`, `SCHEMA_DIAGRAM.md`)**
+1. **Schema Design (`sql/assignment5.sql`, `SCHEMA_DIAGRAM.md`)**
    - `Student`, `Course`, and `Enrollment` tables with `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, and `CHECK` constraints.
 2. **Seed Data**
    - `12` student records (`STU-001` through `STU-012`), `5` course records (`CS101` through `CS105`), and `16` initial enrollment records.
@@ -21,22 +21,34 @@ A MySQL 8.0 relational database assignment modeling `Student`, `Course`, and `En
 
 ```text
 Assignment-5-SQL-Database/
-├── assignment5.sql
+├── .gitignore
 ├── EXPLANATION.md
-├── query-outputs.txt
+├── pom.xml
 ├── README.md
 ├── sample-output.png
-└── SCHEMA_DIAGRAM.md
+├── sample-output.txt
+├── SCHEMA_DIAGRAM.md
+├── sql/
+│   └── assignment5.sql
+└── src/
+    └── main/java/com/hcl/assignment5/
+        └── SqlLabRunner.java
 ```
 
-## How to Run in MySQL 8.0
+## How to Run
 
+### Option 1: Maven JDBC Lab Runner (Zero-Config In-Memory MySQL Mode)
 ```bash
-mysql -u root -p < assignment5.sql
+mvn compile exec:java
+```
+
+### Option 2: MySQL 8.0 CLI
+```bash
+mysql -u root -p < sql/assignment5.sql
 ```
 
 ## Sample Output
 
-![SQL Output](sample-output.png)
+![SQL Lab Output](sample-output.png)
 
-Complete tabular outputs for every query (`Q3a`–`Q6b`) are captured in [`query-outputs.txt`](query-outputs.txt).
+Complete tabular outputs for all queries (`Q3a`–`Q6b`) are captured in [`sample-output.txt`](sample-output.txt).

@@ -1,4 +1,4 @@
-=== Q3a (WHERE): Students in Computer Science ===
+﻿=== Q3a (WHERE): Students in Computer Science ===
 +--------------+---------------+------------------+-----------------+
 | student_code | full_name     | department       | enrollment_year |
 +--------------+---------------+------------------+-----------------+
@@ -97,9 +97,9 @@
 +-------------+---------------------------+-------------------+---------------+
 | course_code | course_name               | enrolled_students | average_marks |
 +-------------+---------------------------+-------------------+---------------+
-| CS104       | Spring Boot Microservices | 3                 | 87.0          |
-| CS102       | Relational Databases      | 5                 | 84.0          |
-| CS101       | Modern Java Programming   | 4                 | 83.0          |
+| CS104       | Spring Boot Microservices | 3                 | 87            |
+| CS102       | Relational Databases      | 5                 | 84            |
+| CS101       | Modern Java Programming   | 4                 | 83            |
 | CS103       | Data Structures           | 3                 | 71.67         |
 +-------------+---------------------------+-------------------+---------------+
 (4 row(s))
