@@ -1,0 +1,387 @@
+﻿=== 1. Maven Phases: mvn clean compile test package ===
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< com.hcl.assignment4:student-grade-maven >---------------
+[INFO] Building Assignment 4 - Student Grade Calculator 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ student-grade-maven ---
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ student-grade-maven ---
+[INFO] skip non existing resourceDirectory C:\Users\ASMITHA\.gemini\antigravity\scratch\HCL-Training\Assignment-4-Maven-Debugging\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ student-grade-maven ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 2 source files with javac [debug target 17] to target\classes
+[WARNING] location of system modules is not set in conjunction with -source 17
+  not setting the location of system modules may lead to class files that cannot run on JDK 17
+    --release 17 is recommended instead of -source 17 -target 17 because it sets the location of system modules automatically
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ student-grade-maven ---
+[INFO] skip non existing resourceDirectory C:\Users\ASMITHA\.gemini\antigravity\scratch\HCL-Training\Assignment-4-Maven-Debugging\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ student-grade-maven ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ student-grade-maven ---
+[INFO] skip non existing resourceDirectory C:\Users\ASMITHA\.gemini\antigravity\scratch\HCL-Training\Assignment-4-Maven-Debugging\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ student-grade-maven ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug target 17] to target\test-classes
+[WARNING] location of system modules is not set in conjunction with -source 17
+  not setting the location of system modules may lead to class files that cannot run on JDK 17
+    --release 17 is recommended instead of -source 17 -target 17 because it sets the location of system modules automatically
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ student-grade-maven ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.2.5/surefire-junit-platform-3.2.5.pom
+Progress (1): 846 B
+Progress (1): 911 B
+Progress (1): 3.8 kB
+Progress (1): 4.7 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.2.5/surefire-junit-platform-3.2.5.pom (4.7 kB at 5.8 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/3.2.5/surefire-providers-3.2.5.pom
+Progress (1): 849 B
+Progress (1): 928 B
+Progress (1): 2.6 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/3.2.5/surefire-providers-3.2.5.pom (2.6 kB at 35 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.2.5/common-java5-3.2.5.pom
+Progress (1): 849 B
+Progress (1): 916 B
+Progress (1): 2.7 kB
+Progress (1): 2.8 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.2.5/common-java5-3.2.5.pom (2.8 kB at 37 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.pom
+Progress (1): 966 B
+Progress (1): 1.0 kB
+Progress (1): 3.0 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.pom (3.0 kB at 40 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.pom
+Progress (1): 957 B
+Progress (1): 3.2 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.pom (3.2 kB at 42 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.pom
+Progress (1): 1.2 kB
+Progress (1): 1.4 kB
+Progress (1): 1.7 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.pom (1.7 kB at 24 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.pom
+Progress (1): 971 B
+Progress (1): 1.0 kB
+Progress (1): 2.8 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.pom (2.8 kB at 39 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.2.5/surefire-junit-platform-3.2.5.jar
+Progress (1): 0.5/27 kB
+Progress (1): 1.9/27 kB
+Progress (1): 3.3/27 kB
+Progress (1): 4.7/27 kB
+Progress (1): 6.0/27 kB
+Progress (1): 7.4/27 kB
+Progress (1): 8.8/27 kB
+Progress (1): 10/27 kB 
+Progress (1): 12/27 kB
+Progress (1): 13/27 kB
+Progress (1): 14/27 kB
+Progress (1): 16/27 kB
+Progress (1): 17/27 kB
+Progress (1): 18/27 kB
+Progress (1): 20/27 kB
+Progress (1): 21/27 kB
+Progress (1): 22/27 kB
+Progress (1): 24/27 kB
+Progress (1): 25/27 kB
+Progress (1): 27/27 kB
+Progress (1): 27 kB   
+                   
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.2.5/surefire-junit-platform-3.2.5.jar (27 kB at 323 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.2.5/common-java5-3.2.5.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.jar
+Progress (1): 3.2/169 kB
+Progress (1): 7.4/169 kB
+Progress (1): 12/169 kB 
+Progress (1): 16/169 kB
+Progress (1): 20/169 kB
+Progress (1): 24/169 kB
+Progress (1): 28/169 kB
+Progress (1): 32/169 kB
+Progress (1): 36/169 kB
+Progress (1): 40/169 kB
+Progress (1): 44/169 kB
+Progress (1): 49/169 kB
+Progress (1): 53/169 kB
+Progress (1): 57/169 kB
+Progress (1): 57/169 kB
+Progress (1): 62/169 kB
+Progress (1): 66/169 kB
+Progress (1): 70/169 kB
+Progress (1): 74/169 kB
+Progress (1): 79/169 kB
+Progress (1): 83/169 kB
+Progress (1): 87/169 kB
+Progress (1): 91/169 kB
+Progress (1): 93/169 kB
+Progress (1): 97/169 kB
+Progress (1): 101/169 kB
+Progress (1): 106/169 kB
+Progress (1): 110/169 kB
+Progress (1): 114/169 kB
+Progress (1): 118/169 kB
+Progress (1): 123/169 kB
+Progress (1): 126/169 kB
+Progress (1): 130/169 kB
+Progress (1): 134/169 kB
+Progress (1): 139/169 kB
+Progress (1): 143/169 kB
+Progress (1): 147/169 kB
+Progress (1): 151/169 kB
+Progress (1): 156/169 kB
+Progress (1): 169 kB    
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.jar (169 kB at 1.2 MB/s)
+Progress (1): 0.9/18 kB
+Progress (1): 2.3/18 kB
+Progress (1): 3.6/18 kB
+Progress (1): 5.0/18 kB
+Progress (2): 5.0/18 kB | 0.9/7.7 kB
+Progress (2): 6.4/18 kB | 0.9/7.7 kB
+Progress (2): 7.7/18 kB | 0.9/7.7 kB
+Progress (2): 7.7/18 kB | 2.3/7.7 kB
+Progress (2): 8.2/18 kB | 2.3/7.7 kB
+Progress (3): 8.2/18 kB | 2.3/7.7 kB | 0.9/103 kB
+Progress (3): 8.2/18 kB | 3.6/7.7 kB | 0.9/103 kB
+Progress (3): 9.6/18 kB | 3.6/7.7 kB | 0.9/103 kB
+Progress (3): 9.6/18 kB | 3.6/7.7 kB | 2.3/103 kB
+Progress (3): 9.6/18 kB | 5.0/7.7 kB | 2.3/103 kB
+Progress (3): 11/18 kB | 5.0/7.7 kB | 2.3/103 kB 
+Progress (3): 11/18 kB | 5.0/7.7 kB | 3.6/103 kB
+Progress (3): 11/18 kB | 6.4/7.7 kB | 3.6/103 kB
+Progress (3): 11/18 kB | 7.7 kB | 3.6/103 kB    
+Progress (3): 11/18 kB | 7.7 kB | 5.0/103 kB
+Progress (3): 11/18 kB | 7.7 kB | 6.4/103 kB
+Progress (3): 11/18 kB | 7.7 kB | 7.7/103 kB
+Progress (3): 12/18 kB | 7.7 kB | 7.7/103 kB
+Progress (3): 12/18 kB | 7.7 kB | 8.2/103 kB
+Progress (3): 14/18 kB | 7.7 kB | 8.2/103 kB
+Progress (3): 14/18 kB | 7.7 kB | 9.6/103 kB
+Progress (3): 15/18 kB | 7.7 kB | 9.6/103 kB
+Progress (3): 15/18 kB | 7.7 kB | 11/103 kB 
+Progress (3): 16/18 kB | 7.7 kB | 11/103 kB
+Progress (3): 18 kB | 7.7 kB | 11/103 kB   
+Progress (4): 18 kB | 7.7 kB | 11/103 kB | 0.9/189 kB
+Progress (4): 18 kB | 7.7 kB | 11/103 kB | 2.3/189 kB
+Progress (4): 18 kB | 7.7 kB | 11/103 kB | 3.2/189 kB
+Progress (4): 18 kB | 7.7 kB | 11/103 kB | 4.5/189 kB
+Progress (4): 18 kB | 7.7 kB | 11/103 kB | 5.9/189 kB
+Progress (4): 18 kB | 7.7 kB | 11/103 kB | 7.3/189 kB
+Progress (4): 18 kB | 7.7 kB | 12/103 kB | 7.3/189 kB
+Progress (4): 18 kB | 7.7 kB | 12/103 kB | 8.6/189 kB
+Progress (4): 18 kB | 7.7 kB | 14/103 kB | 8.6/189 kB
+Progress (4): 18 kB | 7.7 kB | 14/103 kB | 10/189 kB 
+Progress (4): 18 kB | 7.7 kB | 15/103 kB | 10/189 kB
+Progress (4): 18 kB | 7.7 kB | 15/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 16/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 18/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 19/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 21/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 22/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 23/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 25/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 26/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 27/103 kB | 11/189 kB
+Progress (4): 18 kB | 7.7 kB | 29/103 kB | 11/189 kB
+                                                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.2.5/common-java5-3.2.5.jar (18 kB at 97 kB/s)
+Downloaded from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar (7.7 kB at 43 kB/s)
+Progress (2): 30/103 kB | 11/189 kB
+Progress (2): 31/103 kB | 11/189 kB
+Progress (2): 33/103 kB | 11/189 kB
+Progress (2): 34/103 kB | 11/189 kB
+Progress (2): 36/103 kB | 11/189 kB
+Progress (2): 37/103 kB | 11/189 kB
+Progress (2): 38/103 kB | 11/189 kB
+Progress (2): 40/103 kB | 11/189 kB
+Progress (2): 40/103 kB | 13/189 kB
+Progress (2): 40/103 kB | 14/189 kB
+Progress (2): 40/103 kB | 15/189 kB
+Progress (2): 40/103 kB | 17/189 kB
+Progress (2): 40/103 kB | 18/189 kB
+Progress (2): 40/103 kB | 20/189 kB
+Progress (2): 40/103 kB | 21/189 kB
+Progress (2): 40/103 kB | 22/189 kB
+Progress (2): 40/103 kB | 24/189 kB
+Progress (2): 40/103 kB | 25/189 kB
+Progress (2): 40/103 kB | 26/189 kB
+Progress (2): 41/103 kB | 26/189 kB
+Progress (2): 42/103 kB | 26/189 kB
+Progress (2): 44/103 kB | 26/189 kB
+Progress (2): 45/103 kB | 26/189 kB
+Progress (2): 47/103 kB | 26/189 kB
+Progress (2): 48/103 kB | 26/189 kB
+Progress (2): 49/103 kB | 26/189 kB
+Progress (2): 51/103 kB | 26/189 kB
+Progress (2): 52/103 kB | 26/189 kB
+Progress (2): 53/103 kB | 26/189 kB
+Progress (2): 55/103 kB | 26/189 kB
+Progress (2): 59/103 kB | 26/189 kB
+Progress (2): 59/103 kB | 28/189 kB
+Progress (2): 59/103 kB | 29/189 kB
+Progress (2): 59/103 kB | 30/189 kB
+Progress (2): 59/103 kB | 32/189 kB
+Progress (2): 59/103 kB | 33/189 kB
+Progress (2): 59/103 kB | 35/189 kB
+Progress (2): 59/103 kB | 36/189 kB
+Progress (2): 59/103 kB | 37/189 kB
+Progress (2): 59/103 kB | 39/189 kB
+Progress (2): 59/103 kB | 40/189 kB
+Progress (2): 59/103 kB | 41/189 kB
+Progress (2): 59/103 kB | 43/189 kB
+Progress (2): 59/103 kB | 44/189 kB
+Progress (2): 59/103 kB | 46/189 kB
+Progress (2): 59/103 kB | 47/189 kB
+Progress (2): 59/103 kB | 48/189 kB
+Progress (2): 59/103 kB | 49/189 kB
+Progress (2): 63/103 kB | 49/189 kB
+Progress (2): 67/103 kB | 49/189 kB
+Progress (2): 72/103 kB | 49/189 kB
+Progress (2): 76/103 kB | 49/189 kB
+Progress (2): 80/103 kB | 49/189 kB
+Progress (2): 84/103 kB | 49/189 kB
+Progress (2): 84/103 kB | 51/189 kB
+Progress (2): 89/103 kB | 51/189 kB
+Progress (2): 89/103 kB | 52/189 kB
+Progress (2): 89/103 kB | 53/189 kB
+Progress (2): 89/103 kB | 55/189 kB
+Progress (2): 89/103 kB | 59/189 kB
+Progress (2): 89/103 kB | 61/189 kB
+Progress (2): 89/103 kB | 65/189 kB
+Progress (2): 89/103 kB | 69/189 kB
+Progress (2): 93/103 kB | 69/189 kB
+Progress (2): 97/103 kB | 69/189 kB
+Progress (2): 97/103 kB | 73/189 kB
+Progress (2): 97/103 kB | 77/189 kB
+Progress (2): 101/103 kB | 77/189 kB
+Progress (2): 103 kB | 77/189 kB    
+Progress (2): 103 kB | 82/189 kB
+Progress (2): 103 kB | 86/189 kB
+Progress (2): 103 kB | 90/189 kB
+Progress (2): 103 kB | 94/189 kB
+Progress (2): 103 kB | 99/189 kB
+Progress (2): 103 kB | 103/189 kB
+                                 
+Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.jar (103 kB at 424 kB/s)
+Progress (1): 107/189 kB
+Progress (1): 111/189 kB
+Progress (1): 115/189 kB
+Progress (1): 120/189 kB
+Progress (1): 124/189 kB
+Progress (1): 126/189 kB
+Progress (1): 130/189 kB
+Progress (1): 134/189 kB
+Progress (1): 139/189 kB
+Progress (1): 143/189 kB
+Progress (1): 147/189 kB
+Progress (1): 151/189 kB
+Progress (1): 156/189 kB
+Progress (1): 160/189 kB
+Progress (1): 164/189 kB
+Progress (1): 168/189 kB
+Progress (1): 173/189 kB
+Progress (1): 177/189 kB
+Progress (1): 181/189 kB
+Progress (1): 185/189 kB
+Progress (1): 189 kB    
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.jar (189 kB at 655 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.10.2/junit-platform-launcher-1.10.2.pom
+Progress (1): 967 B
+Progress (1): 3.0 kB
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.10.2/junit-platform-launcher-1.10.2.pom (3.0 kB at 39 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.10.2/junit-platform-launcher-1.10.2.jar
+Progress (1): 3.4/184 kB
+Progress (1): 7.6/184 kB
+Progress (1): 12/184 kB 
+Progress (1): 16/184 kB
+Progress (1): 20/184 kB
+Progress (1): 25/184 kB
+Progress (1): 41/184 kB
+Progress (1): 57/184 kB
+Progress (1): 74/184 kB
+Progress (1): 90/184 kB
+Progress (1): 106/184 kB
+Progress (1): 123/184 kB
+Progress (1): 139/184 kB
+Progress (1): 156/184 kB
+Progress (1): 172/184 kB
+Progress (1): 184 kB    
+                    
+Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.10.2/junit-platform-launcher-1.10.2.jar (184 kB at 1.3 MB/s)
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.hcl.assignment4.StudentGradeCalculatorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in com.hcl.assignment4.StudentGradeCalculatorTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ student-grade-maven ---
+[INFO] skip non existing resourceDirectory C:\Users\ASMITHA\.gemini\antigravity\scratch\HCL-Training\Assignment-4-Maven-Debugging\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ student-grade-maven ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ student-grade-maven ---
+[INFO] skip non existing resourceDirectory C:\Users\ASMITHA\.gemini\antigravity\scratch\HCL-Training\Assignment-4-Maven-Debugging\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ student-grade-maven ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug target 17] to target\test-classes
+[WARNING] location of system modules is not set in conjunction with -source 17
+  not setting the location of system modules may lead to class files that cannot run on JDK 17
+    --release 17 is recommended instead of -source 17 -target 17 because it sets the location of system modules automatically
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ student-grade-maven ---
+[INFO] Skipping execution of surefire because it has already been run for this configuration
+[INFO] 
+[INFO] --- jar:3.3.0:jar (default-jar) @ student-grade-maven ---
+[INFO] Building jar: C:\Users\ASMITHA\.gemini\antigravity\scratch\HCL-Training\Assignment-4-Maven-Debugging\target\student-grade-maven-1.0.0.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.540 s
+[INFO] Finished at: 2026-12-08T09:33:08+05:30
+[INFO] ------------------------------------------------------------------------
+
+=== 2. Running Packaged Application (StudentGradeCalculator) ===
+============================================================
+  ASSIGNMENT 4: MAVEN GRADE CALCULATOR
+============================================================
+Raw Input Name  : "   Asmitha   B   "
+Normalized Name : "Asmitha B"
+Marks           : [85, 90, 78, 92]
+Average Marks   : 86.25
+
+=== 3. Running DebuggingDemo (Defect & Stack Trace) ===
+--- 1. Logical Defect Demonstration ---
+Marks: [85, 90] | Buggy Result: 87.00 | Fixed Result: 87.50
+
+--- 2. Self-Created Stack Trace Inspection ---
+java.lang.NullPointerException: Cannot invoke "String.trim()" because "studentName" is null
+	at com.hcl.assignment4.DebuggingDemo.printUpperCaseStudentName(DebuggingDemo.java:44)
+	at com.hcl.assignment4.DebuggingDemo.main(DebuggingDemo.java:24)

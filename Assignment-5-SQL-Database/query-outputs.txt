@@ -1,0 +1,140 @@
+=== Q3a (WHERE): Students in Computer Science ===
++--------------+---------------+------------------+-----------------+
+| student_code | full_name     | department       | enrollment_year |
++--------------+---------------+------------------+-----------------+
+| STU-001      | Aarav Sharma  | Computer Science | 2024            |
+| STU-003      | Karthik Rajan | Computer Science | 2024            |
+| STU-006      | Sneha Iyer    | Computer Science | 2024            |
+| STU-009      | Pranav Patel  | Computer Science | 2022            |
++--------------+---------------+------------------+-----------------+
+(4 row(s))
+
+=== Q3b (IN): Courses CS101, CS103, CS105 ===
++-------------+-------------------------+---------+--------------------+
+| course_code | course_name             | credits | instructor         |
++-------------+-------------------------+---------+--------------------+
+| CS101       | Modern Java Programming | 4       | Dr. Ramesh Kumar   |
+| CS103       | Data Structures         | 4       | Dr. Arvind Swamy   |
+| CS105       | Cloud Computing Basics  | 3       | Dr. Vivek Malhotra |
++-------------+-------------------------+---------+--------------------+
+(3 row(s))
+
+=== Q3c (BETWEEN): Enrollments with Marks BETWEEN 70 AND 90 ===
++---------------+--------------+-------------+-------+
+| enrollment_id | student_code | course_code | marks |
++---------------+--------------+-------------+-------+
+| 10            | STU-006      | CS102       | 90    |
+| 2             | STU-001      | CS102       | 88    |
+| 7             | STU-004      | CS104       | 86    |
+| 9             | STU-006      | CS101       | 85    |
+| 13            | STU-008      | CS104       | 84    |
+| 4             | STU-003      | CS101       | 81    |
+| 5             | STU-003      | CS103       | 79    |
+| 12            | STU-008      | CS102       | 78    |
+| 16            | STU-011      | CS105       | 77    |
+| 3             | STU-002      | CS101       | 74    |
+| 11            | STU-007      | CS103       | 72    |
++---------------+--------------+-------------+-------+
+(11 row(s))
+
+=== Q3d (LIKE): Students whose full_name LIKE 'A%' ===
++--------------+--------------+----------------------+------------------+
+| student_code | full_name    | email                | department       |
++--------------+--------------+----------------------+------------------+
+| STU-001      | Aarav Sharma | aarav.sharma@hcl.edu | Computer Science |
+| STU-008      | Ananya Gupta | ananya.gupta@hcl.edu | Data Science     |
++--------------+--------------+----------------------+------------------+
+(2 row(s))
+
+=== Q4a (INNER JOIN): Enrolled Student-Course Records ===
++--------------+----------------+-------------+---------------------------+-------+
+| student_code | full_name      | course_code | course_name               | marks |
++--------------+----------------+-------------+---------------------------+-------+
+| STU-001      | Aarav Sharma   | CS101       | Modern Java Programming   | 92    |
+| STU-001      | Aarav Sharma   | CS102       | Relational Databases      | 88    |
+| STU-002      | Diya Nair      | CS101       | Modern Java Programming   | 74    |
+| STU-003      | Karthik Rajan  | CS101       | Modern Java Programming   | 81    |
+| STU-003      | Karthik Rajan  | CS103       | Data Structures           | 79    |
+| STU-004      | Meera Krishnan | CS102       | Relational Databases      | 95    |
+| STU-004      | Meera Krishnan | CS104       | Spring Boot Microservices | 86    |
+| STU-005      | Rohan Verma    | CS103       | Data Structures           | 64    |
+| STU-006      | Sneha Iyer     | CS101       | Modern Java Programming   | 85    |
+| STU-006      | Sneha Iyer     | CS102       | Relational Databases      | 90    |
+| STU-007      | Vikram Menon   | CS103       | Data Structures           | 72    |
+| STU-008      | Ananya Gupta   | CS102       | Relational Databases      | 78    |
+| STU-008      | Ananya Gupta   | CS104       | Spring Boot Microservices | 84    |
+| STU-009      | Pranav Patel   | CS104       | Spring Boot Microservices | 91    |
+| STU-010      | Kavya Reddy    | CS102       | Relational Databases      | 69    |
+| STU-011      | Siddharth Das  | CS105       | Cloud Computing Basics    | 77    |
++--------------+----------------+-------------+---------------------------+-------+
+(16 row(s))
+
+=== Q4b (LEFT JOIN): All Students Including Unenrolled (STU-012 = NULL) ===
++--------------+----------------+-------------+---------------------------+-------+
+| student_code | full_name      | course_code | course_name               | marks |
++--------------+----------------+-------------+---------------------------+-------+
+| STU-001      | Aarav Sharma   | CS101       | Modern Java Programming   | 92    |
+| STU-001      | Aarav Sharma   | CS102       | Relational Databases      | 88    |
+| STU-002      | Diya Nair      | CS101       | Modern Java Programming   | 74    |
+| STU-003      | Karthik Rajan  | CS101       | Modern Java Programming   | 81    |
+| STU-003      | Karthik Rajan  | CS103       | Data Structures           | 79    |
+| STU-004      | Meera Krishnan | CS102       | Relational Databases      | 95    |
+| STU-004      | Meera Krishnan | CS104       | Spring Boot Microservices | 86    |
+| STU-005      | Rohan Verma    | CS103       | Data Structures           | 64    |
+| STU-006      | Sneha Iyer     | CS101       | Modern Java Programming   | 85    |
+| STU-006      | Sneha Iyer     | CS102       | Relational Databases      | 90    |
+| STU-007      | Vikram Menon   | CS103       | Data Structures           | 72    |
+| STU-008      | Ananya Gupta   | CS102       | Relational Databases      | 78    |
+| STU-008      | Ananya Gupta   | CS104       | Spring Boot Microservices | 84    |
+| STU-009      | Pranav Patel   | CS104       | Spring Boot Microservices | 91    |
+| STU-010      | Kavya Reddy    | CS102       | Relational Databases      | 69    |
+| STU-011      | Siddharth Das  | CS105       | Cloud Computing Basics    | 77    |
+| STU-012      | Nithya Balaji  | NULL        | NULL                      | NULL  |
++--------------+----------------+-------------+---------------------------+-------+
+(17 row(s))
+
+=== Q5 (GROUP BY, HAVING, COUNT, AVG): Course-Wise Report (COUNT >= 2) ===
++-------------+---------------------------+-------------------+---------------+
+| course_code | course_name               | enrolled_students | average_marks |
++-------------+---------------------------+-------------------+---------------+
+| CS104       | Spring Boot Microservices | 3                 | 87.0          |
+| CS102       | Relational Databases      | 5                 | 84.0          |
+| CS101       | Modern Java Programming   | 4                 | 83.0          |
+| CS103       | Data Structures           | 3                 | 71.67         |
++-------------+---------------------------+-------------------+---------------+
+(4 row(s))
+
+=== Q6a (Transaction COMMIT): Persisted Enrollment for STU-012 ===
++--------------+---------------+-------------+-------+
+| student_code | full_name     | course_code | marks |
++--------------+---------------+-------------+-------+
+| STU-012      | Nithya Balaji | CS105       | 82    |
++--------------+---------------+-------------+-------+
+(1 row(s))
+
+=== Q6b-1 (Before ROLLBACK Tx): STU-001 Original Marks ===
++------------+-----------+--------------+
+| student_id | course_id | marks_before |
++------------+-----------+--------------+
+| 1          | 1         | 92           |
+| 1          | 2         | 88           |
++------------+-----------+--------------+
+(2 row(s))
+
+=== Q6b-2 (Inside Tx Before ROLLBACK): Temporary Marks = 0 ===
++------------+-----------+-----------------+
+| student_id | course_id | marks_during_tx |
++------------+-----------+-----------------+
+| 1          | 1         | 0               |
+| 1          | 2         | 0               |
++------------+-----------+-----------------+
+(2 row(s))
+
+=== Q6b-3 (After ROLLBACK): Original Marks Restored (92, 88) ===
++------------+-----------+----------------------+
+| student_id | course_id | marks_after_rollback |
++------------+-----------+----------------------+
+| 1          | 1         | 92                   |
+| 1          | 2         | 88                   |
++------------+-----------+----------------------+
+(2 row(s))
