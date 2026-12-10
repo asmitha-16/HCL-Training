@@ -1,6 +1,6 @@
-# JFS-40 Campus Lost & Found Portal — Daily Tasks (Day 01 to Day 19)
+# JFS-40 Campus Lost & Found Portal — Daily Tasks (Day 01 to Day 21)
 
-This directory contains the daily technical implementations, engineering drills, performance labs, and architectural milestones for the **Campus Lost and Found Portal (JFS-40)**, structured chronologically from **Day 01** to **Day 19**.
+This directory contains the daily technical implementations, engineering drills, performance labs, and architectural milestones for the **Campus Lost and Found Portal (JFS-40)**, structured chronologically from **Day 01** to **Day 21**.
 
 Every daily module strictly enforces the project's Functional Requirements (**FR1 to FR8**) and Non-Functional Requirements (**NFR-P1 to NFR-P4**, **NFR-01 to NFR-14**), using clean Java code without unnecessary scripts or external dependencies.
 
@@ -29,6 +29,8 @@ Every daily module strictly enforces the project's Functional Requirements (**FR
 | **17** | [`day-17/`](day-17/) | **Java 9–21 Features, Immutable Collections & Modern APIs** | `ModernJavaLab` (Shape & Invoice Lab: sealed `Shape` + record shapes + exhaustive pattern-matching `switch`, text block invoice, `List.of`/`Set.of`/`Map.of` `UnsupportedOperationException`, `strip`/`isBlank`/`lines`/`repeat`, `var`) + `CampusModernJavaApp` & refactored project records, sealed statuses, switch expressions, and text block templates. |
 | **18** | [`day-18/`](day-18/) | **Relational Database Concepts & 3NF Normalization** | Normalisation Workshop (`college_registrations` UNF $\rightarrow$ 1NF $\rightarrow$ 2NF $\rightarrow$ 3NF + ER diagram + RDBMS vs NoSQL) and Campus Lost & Found (JFS-40) 3NF ER diagram covering all 10 Core DB Entities + `user_role` junction table. |
 | **19** | [`day-19/`](day-19/) | **SQL CRUD Operations, Filtering & Seed Scripts** | `employees_departments_lab.sql` (30 employees, 12 filtering/sorting queries, transactional `UPDATE`/`DELETE` safety) + Campus Lost & Found `schema.sql`, `seed.sql` ($\ge$ 20 rows per main table), and `queries.sql` (also in `Project/database/`). |
+| **20** | [`day-20/`](day-20/) | **SQL Joins & Aggregations** | `joins.sql` (`ecommerce_joins_db` with 10 reporting questions: `LEFT JOIN + IS NULL`, revenue per category, `HAVING`, self join, `FULL OUTER` via `UNION`, `COUNT(*)` vs `COUNT(col)`) + 5 FR-aligned project business reports in `reports.sql` (also in `Project/database/reports.sql`) with zero duplicate join inflation. |
+| **21** | [`day-21/`](day-21/) | **Views, Indexing & Constraints** | `constraints.sql` adding `PK`/`FK`/`UNIQUE`/`CHECK`/`NOT NULL`/`DEFAULT`, `ON DELETE CASCADE`/`SET NULL`/`RESTRICT`, composite index `EXPLAIN` before/after, reporting & security views, and `25/25` failing constraint proofs (`11` e-commerce + `14` project incl. FR6 guard), plus updated `Project/database/schema.sql` with 2 justified indexes and `vw_admin_recovery_dashboard`. |
 
 ---
 
@@ -36,4 +38,4 @@ Every daily module strictly enforces the project's Functional Requirements (**FR
 
 1. **Strict Domain Alignment:** All exercises reflect campus lost items, found registries, security desk custody lockers, student claims, and resolution workflows.
 2. **Clean Project Workspace:** Only source code, documentation reports, and sample CSV data are stored—no compiled `.class` binaries, scripts, or output dumps.
-3. **Natural Sorting:** Folders are named with two-digit padding (`day-01` through `day-19`) to guarantee chronological ordering across all git clients and web interfaces.
+3. **Natural Sorting:** Folders are named with two-digit padding (`day-01` through `day-21`) to guarantee chronological ordering across all git clients and web interfaces.

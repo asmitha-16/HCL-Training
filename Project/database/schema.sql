@@ -1,6 +1,8 @@
 -- =============================================================================
--- Campus Lost & Found Portal (JFS-40) — MySQL 8.0 3NF Schema (Day 19)
--- Covers all 10 Core DB Entities + user_role M:N junction table
+-- Campus Lost & Found Portal (JFS-40) — MySQL 8.0 3NF Schema (Day 19 -> Day 21)
+-- Covers all 10 Core DB Entities + user_role M:N junction table,
+-- complete business-rule CHECK/UNIQUE/FK constraints (incl. FR6 guard),
+-- 2 justified composite indexes, and 1 reporting view (FR8).
 -- Runs cleanly from scratch.
 -- =============================================================================
 
@@ -28,7 +30,8 @@ CREATE TABLE app_user (
     department VARCHAR(80) NOT NULL,
     password_hash VARCHAR(120) NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_user_email_format CHECK (email LIKE '%_@_%._%')
 ) ENGINE=InnoDB;
 
 -- 3. User-Role Junction (M:N)
@@ -48,7 +51,8 @@ CREATE TABLE category (
     category_id INT AUTO_INCREMENT PRIMARY KEY,
     category_code VARCHAR(40) NOT NULL UNIQUE,
     display_name VARCHAR(80) NOT NULL,
-    default_expiry_days INT NOT NULL DEFAULT 60 CHECK (default_expiry_days > 0)
+    default_expiry_days INT NOT NULL DEFAULT 60,
+    CONSTRAINT chk_cat_expiry_days CHECK (default_expiry_days > 0)
 ) ENGINE=InnoDB;
 
 -- 5. Campus Locations & Custody Desks
@@ -72,9 +76,11 @@ CREATE TABLE lost_report (
     brand VARCHAR(60) NULL,
     color VARCHAR(40) NULL,
     distinctive_features VARCHAR(255) NULL,
-    estimated_value DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (estimated_value >= 0),
+    estimated_value DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     status VARCHAR(30) NOT NULL DEFAULT 'REPORTED',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_lost_value CHECK (estimated_value >= 0),
+    CONSTRAINT chk_lost_status CHECK (status IN ('REPORTED', 'MATCHED', 'CLAIM_PENDING', 'HANDED_OVER', 'CLOSED', 'EXPIRED')),
     CONSTRAINT fk_lost_user FOREIGN KEY (reporter_user_id) REFERENCES app_user(user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_lost_cat FOREIGN KEY (category_id) REFERENCES category(category_id)
@@ -98,6 +104,8 @@ CREATE TABLE found_item (
     status VARCHAR(30) NOT NULL DEFAULT 'IN_CUSTODY',
     expiry_date DATE NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_found_status CHECK (status IN ('IN_CUSTODY', 'CLAIM_PENDING', 'CLAIM_APPROVED', 'HANDED_OVER', 'EXPIRED_FOR_DONATION')),
+    CONSTRAINT chk_found_expiry_after_found CHECK (expiry_date >= found_date),
     CONSTRAINT fk_found_user FOREIGN KEY (finder_user_id) REFERENCES app_user(user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_found_cat FOREIGN KEY (category_id) REFERENCES category(category_id)
@@ -111,11 +119,13 @@ CREATE TABLE match_suggestion (
     suggestion_id VARCHAR(20) PRIMARY KEY,
     lost_id VARCHAR(20) NOT NULL,
     found_id VARCHAR(20) NOT NULL,
-    match_score DECIMAL(4, 2) NOT NULL CHECK (match_score >= 0.00 AND match_score <= 1.00),
+    match_score DECIMAL(4, 2) NOT NULL,
     confidence_level VARCHAR(20) NOT NULL,
     rationale VARCHAR(255) NOT NULL,
     is_dismissed BOOLEAN NOT NULL DEFAULT FALSE,
     suggested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_match_score CHECK (match_score >= 0.00 AND match_score <= 1.00),
+    CONSTRAINT chk_match_confidence CHECK (confidence_level IN ('HIGH', 'MEDIUM', 'LOW')),
     CONSTRAINT uq_match_pair UNIQUE (lost_id, found_id),
     CONSTRAINT fk_match_lost FOREIGN KEY (lost_id) REFERENCES lost_report(lost_id)
         ON UPDATE CASCADE ON DELETE CASCADE,
@@ -124,6 +134,8 @@ CREATE TABLE match_suggestion (
 ) ENGINE=InnoDB;
 
 -- 9. Ownership Claims (FR4 & FR6)
+-- FR6 DB-level guard: active_approved_found_id is non-NULL only when status is
+-- APPROVED or HANDED_OVER, so UNIQUE enforces at most 1 active approved claim per item.
 CREATE TABLE claim (
     claim_id VARCHAR(20) PRIMARY KEY,
     found_id VARCHAR(20) NOT NULL,
@@ -136,6 +148,12 @@ CREATE TABLE claim (
     review_remarks VARCHAR(255) NULL,
     submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     reviewed_at DATETIME NULL,
+    active_approved_found_id VARCHAR(20) GENERATED ALWAYS AS (
+        CASE WHEN status IN ('APPROVED', 'HANDED_OVER') THEN found_id ELSE NULL END
+    ),
+    CONSTRAINT chk_claim_status CHECK (status IN ('PENDING_VERIFICATION', 'APPROVED', 'REJECTED', 'REJECTED_ALREADY_CLAIMED', 'HANDED_OVER')),
+    CONSTRAINT chk_claim_review_time CHECK (reviewed_at IS NULL OR reviewed_at >= submitted_at),
+    CONSTRAINT uq_fr6_single_approved_claim UNIQUE (active_approved_found_id),
     CONSTRAINT fk_claim_found FOREIGN KEY (found_id) REFERENCES found_item(found_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_claim_lost FOREIGN KEY (lost_id) REFERENCES lost_report(lost_id)
@@ -176,6 +194,46 @@ CREATE TABLE notification (
     reference_id VARCHAR(30) NULL,
     is_read BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_notif_type CHECK (notif_type IN ('MATCH_SUGGESTION', 'CLAIM_UPDATE', 'HANDOVER_READY', 'HANDOVER_SUCCESS', 'EXPIRY_ALERT', 'DESK_REMINDER')),
     CONSTRAINT fk_notif_user FOREIGN KEY (recipient_user_id) REFERENCES app_user(user_id)
         ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- =============================================================================
+-- 12. Two Justified Composite B-Tree Indexes (Day 21)
+-- =============================================================================
+-- Index 1 (FR7 60-Day Expiry Batch & Active Catalog Filter):
+-- Accelerates queries filtering by lifecycle status and expiry_date range
+-- (e.g., WHERE status IN ('IN_CUSTODY','CLAIM_PENDING') AND expiry_date <= ...).
+CREATE INDEX idx_found_status_expiry
+    ON found_item (status, expiry_date, category_id);
+
+-- Index 2 (FR4/FR5 Security Desk Pending Verification Queue):
+-- Accelerates FIFO claim queue queries filtering by status and sorting by
+-- submitted_at without filesort (WHERE status = 'PENDING_VERIFICATION' ORDER BY submitted_at).
+CREATE INDEX idx_claim_status_submitted
+    ON claim (status, submitted_at, found_id);
+
+-- =============================================================================
+-- 13. One Reporting View (Day 21 — FR8 Admin Recovery Rate Dashboard)
+-- =============================================================================
+CREATE OR REPLACE VIEW vw_admin_recovery_dashboard AS
+SELECT
+    c.category_id,
+    c.category_code,
+    c.display_name                                                      AS category_name,
+    COUNT(fi.found_id)                                                  AS total_found_items,
+    COUNT(h.handover_id)                                                AS handed_over_items,
+    SUM(CASE WHEN fi.status IN ('IN_CUSTODY', 'CLAIM_PENDING', 'CLAIM_APPROVED')
+             THEN 1 ELSE 0 END)                                         AS active_custody_items,
+    SUM(CASE WHEN fi.status = 'EXPIRED_FOR_DONATION' THEN 1 ELSE 0 END) AS expired_for_donation,
+    ROUND(COUNT(h.handover_id) * 100.0 / NULLIF(COUNT(fi.found_id), 0), 2)
+                                                                        AS recovery_rate_pct,
+    ROUND(AVG(TIMESTAMPDIFF(DAY, fi.found_date, CAST(h.handover_timestamp AS DATE))), 1)
+                                                                        AS avg_days_to_handover
+FROM category c
+LEFT JOIN found_item fi
+    ON fi.category_id = c.category_id
+LEFT JOIN handover h
+    ON h.found_id = fi.found_id
+GROUP BY c.category_id, c.category_code, c.display_name;
