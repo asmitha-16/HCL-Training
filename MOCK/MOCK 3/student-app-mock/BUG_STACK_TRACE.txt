@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.IllegalArgumentException: Marks list must not be null or empty
+	at java.base/java.util.Objects.requireNonNull(Objects.java:235)
+	at com.mock3.StudentMarksService.calculateAverage(StudentMarksService.java:42)
+	at com.mock3.BuggyReportDemo.generateStudentSummary(BuggyReportDemo.java:19)
+	at com.mock3.BuggyReportDemo.main(BuggyReportDemo.java:10)

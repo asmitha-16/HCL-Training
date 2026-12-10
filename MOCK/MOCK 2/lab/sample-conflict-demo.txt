@@ -1,0 +1,15 @@
+# Sample Merge Conflict in README.md
+# This shows what Git writes into a file when two branches edit the same line.
+
+# Student App
+<<<<<<< HEAD
+Passing mark threshold: 50
+=======
+Passing mark threshold: 60
+>>>>>>> feature/raise-pass-mark
+
+# Resolution steps:
+# 1. Decide the intended content and remove all conflict markers (<<<, ===, >>>).
+# 2. Verify/test the change.
+# 3. Stage the resolved file: git add README.md
+# 4. Complete the merge commit: git commit -m "Resolve passing mark conflict"

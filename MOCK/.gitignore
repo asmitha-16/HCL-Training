@@ -1,0 +1,4 @@
+# Generated runtime artifacts from running Mock 2, 3, and 4 labs
+MOCK 2/lab/student-app-practice/
+MOCK 3/student-app-mock/out-verify/
+MOCK 4/sql/*.db
