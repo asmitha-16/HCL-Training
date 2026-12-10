@@ -1,165 +1,106 @@
 -- =============================================================================
 -- Question 2: Online Course Enrollment and Analytics Management System
 -- File: 03_queries_and_reports.sql
--- Description: Implements all required retrieval, filtering, join, aggregation,
---              view, index verification, subquery, and CRUD queries.
+-- Description: All analytical queries, VIEW query, INDEX usage, incomplete
+--              payment identification, and CRUD operations.
 -- =============================================================================
 
--- -----------------------------------------------------------------------------
--- Task 3: Retrieve students belonging to a particular department using WHERE
--- -----------------------------------------------------------------------------
-SELECT student_id,
-       student_name,
-       department,
-       email,
-       admission_date
+-- 4. Retrieve Students Belonging to a Particular Department (WHERE)
+SELECT *
 FROM Student
-WHERE department = 'Computer Science'
-ORDER BY student_id;
+WHERE department = 'CSE';
 
--- -----------------------------------------------------------------------------
--- Task 4: Display courses with fees between ₹5,000 and ₹20,000 using BETWEEN
--- -----------------------------------------------------------------------------
-SELECT course_id,
-       course_name,
-       category,
-       course_fee
+-- 5. Display Courses with Fees Between 5,000 and 20,000 (BETWEEN)
+SELECT *
 FROM Course
-WHERE course_fee BETWEEN 5000.00 AND 20000.00
-ORDER BY course_fee ASC;
+WHERE course_fee BETWEEN 5000 AND 20000;
 
--- -----------------------------------------------------------------------------
--- Task 5: Retrieve students enrolled in multiple courses using INNER JOIN
--- -----------------------------------------------------------------------------
--- 5a. Aggregated summary of students enrolled in more than 1 course
-SELECT s.student_id,
-       s.student_name,
-       s.department,
-       COUNT(e.enrollment_id) AS courses_enrolled
+-- 6. Retrieve Students Enrolled in Multiple Courses (INNER JOIN)
+SELECT
+    s.student_id,
+    s.student_name,
+    COUNT(e.course_id) AS total_courses
 FROM Student s
-INNER JOIN Enrollment e ON s.student_id = e.student_id
-INNER JOIN Course c     ON e.course_id  = c.course_id
-GROUP BY s.student_id, s.student_name, s.department
-HAVING COUNT(e.enrollment_id) > 1
-ORDER BY courses_enrolled DESC, s.student_id ASC;
+INNER JOIN Enrollment e
+    ON s.student_id = e.student_id
+GROUP BY s.student_id, s.student_name
+HAVING COUNT(e.course_id) > 1;
 
--- 5b. Detailed list of courses for students enrolled in multiple courses (INNER JOIN + Subquery)
-SELECT s.student_id,
-       s.student_name,
-       c.course_name,
-       e.enrollment_date,
-       e.status
+-- 7. Display All Students Including Those Without Enrollments (LEFT JOIN)
+SELECT
+    s.student_id,
+    s.student_name,
+    e.enrollment_id,
+    e.course_id
 FROM Student s
-INNER JOIN Enrollment e ON s.student_id = e.student_id
-INNER JOIN Course c     ON e.course_id  = c.course_id
-WHERE s.student_id IN (
-    SELECT student_id
-    FROM Enrollment
-    GROUP BY student_id
-    HAVING COUNT(enrollment_id) > 1
-)
-ORDER BY s.student_id ASC, e.enrollment_date ASC;
+LEFT JOIN Enrollment e
+    ON s.student_id = e.student_id;
 
--- -----------------------------------------------------------------------------
--- Task 6: Display all students, including unenrolled ones, using LEFT JOIN
--- -----------------------------------------------------------------------------
-SELECT s.student_id,
-       s.student_name,
-       s.department,
-       e.enrollment_id,
-       c.course_name,
-       e.enrollment_date,
-       e.status AS enrollment_status
-FROM Student s
-LEFT JOIN Enrollment e ON s.student_id = e.student_id
-LEFT JOIN Course c     ON e.course_id  = c.course_id
-ORDER BY s.student_id ASC, c.course_id ASC;
-
--- -----------------------------------------------------------------------------
--- Task 7: Generate a course-wise enrollment report using GROUP BY and COUNT()
--- -----------------------------------------------------------------------------
-SELECT c.course_id,
-       c.course_name,
-       c.category,
-       c.course_fee,
-       COUNT(e.enrollment_id) AS total_enrollments
+-- 8. Generate Course-Wise Enrollment Report (GROUP BY and COUNT)
+SELECT
+    c.course_id,
+    c.course_name,
+    COUNT(e.enrollment_id) AS total_enrollments
 FROM Course c
-LEFT JOIN Enrollment e ON c.course_id = e.course_id
-GROUP BY c.course_id, c.course_name, c.category, c.course_fee
-ORDER BY total_enrollments DESC, c.course_id ASC;
+LEFT JOIN Enrollment e
+    ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name;
 
--- -----------------------------------------------------------------------------
--- Task 8: Display courses having more than three enrollments using HAVING
--- -----------------------------------------------------------------------------
-SELECT c.course_id,
-       c.course_name,
-       c.category,
-       COUNT(e.enrollment_id) AS total_enrollments
+-- 9. Display Courses Having More Than Three Enrollments (HAVING)
+SELECT
+    c.course_name,
+    COUNT(e.enrollment_id) AS total_enrollments
 FROM Course c
-INNER JOIN Enrollment e ON c.course_id = e.course_id
-GROUP BY c.course_id, c.course_name, c.category
-HAVING COUNT(e.enrollment_id) > 3
-ORDER BY total_enrollments DESC, c.course_id ASC;
+INNER JOIN Enrollment e
+    ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.enrollment_id) > 3;
 
--- -----------------------------------------------------------------------------
--- Task 9: Calculate total revenue collected from successful payments using SUM()
--- -----------------------------------------------------------------------------
-SELECT COUNT(payment_id) AS successful_payments,
-       SUM(amount)       AS total_revenue_collected
+-- 10. Calculate Total Revenue from Successful Payments (SUM)
+SELECT
+    SUM(amount) AS total_revenue
 FROM Payment
-WHERE payment_status = 'Completed';
+WHERE payment_status = 'SUCCESS';
 
--- -----------------------------------------------------------------------------
--- Task 10: Query the VIEW (student name, course name, enrollment date, payment status)
--- -----------------------------------------------------------------------------
-SELECT student_name,
-       course_name,
-       enrollment_date,
-       payment_status
-FROM v_student_enrollment_payment
-ORDER BY enrollment_date ASC, student_name ASC;
+-- 11. Retrieve the VIEW (StudentCoursePayment)
+SELECT * FROM StudentCoursePayment;
 
--- -----------------------------------------------------------------------------
--- Task 11: Verify INDEX usage for student enrollment search performance
--- -----------------------------------------------------------------------------
-EXPLAIN QUERY PLAN
-SELECT enrollment_id, student_id, course_id, enrollment_date, status
+-- 12. Query Using Indexed Column (idx_student_enrollment)
+SELECT *
 FROM Enrollment
 WHERE student_id = 1;
 
--- -----------------------------------------------------------------------------
--- Task 13: Identify students who have enrolled but not completed payment
--- -----------------------------------------------------------------------------
--- 13a. Using LEFT JOIN
-SELECT s.student_id,
-       s.student_name,
-       s.email,
-       c.course_name,
-       e.enrollment_id,
-       e.enrollment_date,
-       e.status AS enrollment_status,
-       COALESCE(p.payment_status, 'No Payment Record') AS payment_status
-FROM Enrollment e
-INNER JOIN Student s ON e.student_id    = s.student_id
-INNER JOIN Course c  ON e.course_id     = c.course_id
-LEFT JOIN Payment p  ON e.enrollment_id = p.enrollment_id
-WHERE p.payment_id IS NULL
-   OR p.payment_status <> 'Completed'
-ORDER BY s.student_id ASC, e.enrollment_id ASC;
+-- 14. Identify Students Who Have Enrolled but Not Completed Payment
+SELECT
+    s.student_id,
+    s.student_name,
+    c.course_name,
+    e.enrollment_date,
+    p.payment_status
+FROM Student s
+INNER JOIN Enrollment e
+    ON s.student_id = e.student_id
+INNER JOIN Course c
+    ON e.course_id = c.course_id
+INNER JOIN Payment p
+    ON e.enrollment_id = p.enrollment_id
+WHERE p.payment_status <> 'SUCCESS';
 
--- 13b. Equivalent Subquery (NOT EXISTS) check
-SELECT s.student_id,
-       s.student_name,
-       c.course_name,
-       e.enrollment_id,
-       e.status AS enrollment_status
-FROM Enrollment e
-INNER JOIN Student s ON e.student_id = s.student_id
-INNER JOIN Course c  ON e.course_id  = c.course_id
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM Payment p
-    WHERE p.enrollment_id = e.enrollment_id
-      AND p.payment_status = 'Completed'
-)
-ORDER BY s.student_id ASC, e.enrollment_id ASC;
+-- 15. Additional CRUD Operations
+INSERT INTO Student VALUES
+(11, 'Sanjay Kumar', 'CSE', 'sanjay@gmail.com', '2025-07-10');
+
+SELECT * FROM Student;
+
+UPDATE Student
+SET department = 'IT'
+WHERE student_id = 11;
+
+DELETE FROM Student
+WHERE student_id = 11;
+
+-- 17. Verify All Four Tables & Counts
+SELECT COUNT(*) AS student_count    FROM Student;
+SELECT COUNT(*) AS course_count     FROM Course;
+SELECT COUNT(*) AS enrollment_count FROM Enrollment;
+SELECT COUNT(*) AS payment_count    FROM Payment;

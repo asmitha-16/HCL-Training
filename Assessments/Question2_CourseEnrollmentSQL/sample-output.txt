@@ -1,155 +1,150 @@
 ======================================================================
-Online Course Enrollment and Analytics Management System - SQL Output
+CourseManagement - Online Course Enrollment & Analytics SQL Output
 ======================================================================
 
-Seed Counts Verified: Student=12, Course=6, Enrollment=17, Payment=16
+Record Counts Verified: Student=10, Course=5, Enrollment=15, Payment=15 (Total=45)
 
-=== Constraint Verification (UNIQUE, CHECK, FOREIGN KEY) ===
-[PASS] UNIQUE email constraint blocked -> UNIQUE constraint failed: Student.email
-[PASS] CHECK course_fee >= 0 constraint blocked -> CHECK constraint failed: course_fee >= 0
-[PASS] CHECK enrollment status constraint blocked -> CHECK constraint failed: status IN ('Active', 'Completed', 'Dropped', 'Pending')
-[PASS] UNIQUE (student_id, course_id) constraint blocked -> UNIQUE constraint failed: Enrollment.student_id, Enrollment.course_id
-[PASS] FOREIGN KEY enrollment_id on Payment blocked -> FOREIGN KEY constraint failed
-[PASS] CHECK payment_status constraint blocked -> CHECK constraint failed: payment_status IN ('Completed', 'Pending', 'Failed', 'Refunded')
+=== Constraint Verification (PK, FK, UNIQUE, CHECK) ===
+[PASS] UNIQUE email constraint -> UNIQUE constraint failed: Student.email
+[PASS] CHECK course_fee >= 0 constraint -> CHECK constraint failed: course_fee >= 0
+[PASS] CHECK Enrollment status IN ('ACTIVE','COMPLETED','CANCELLED') -> CHECK constraint failed: status IN ('ACTIVE', 'COMPLETED', 'CANCELLED')
+[PASS] FOREIGN KEY Enrollment.student_id -> Student(student_id) -> FOREIGN KEY constraint failed
+[PASS] CHECK Payment payment_status IN ('SUCCESS','PENDING','FAILED') -> CHECK constraint failed: payment_status IN ('SUCCESS', 'PENDING', 'FAILED')
+[PASS] FOREIGN KEY Payment.enrollment_id -> Enrollment(enrollment_id) -> FOREIGN KEY constraint failed
 
-=== Task 3: WHERE - Computer Science Students ===
-student_id | student_name  | department       | email                | admission_date
------------+---------------+------------------+----------------------+---------------
-1          | Aarav Sharma  | Computer Science | aarav.sharma@edu.in  | 2025-07-10    
-3          | Karthik Rajan | Computer Science | karthik.rajan@edu.in | 2025-07-14    
-6          | Sneha Iyer    | Computer Science | sneha.iyer@edu.in    | 2025-07-20    
-9          | Pranav Patel  | Computer Science | pranav.patel@edu.in  | 2025-08-01    
-(4 row(s))
-
-=== Task 4: BETWEEN - Courses Fee 5,000 to 20,000 ===
-course_id | course_name                    | category     | course_fee
-----------+--------------------------------+--------------+-----------
-101       | SQL & Relational Databases     | Database     | 8500      
-103       | Python for Data Analytics      | Data Science | 12000     
-102       | Java Spring Boot Microservices | Backend      | 15500     
-104       | Cloud Architecture with AWS    | Cloud        | 19500     
-(4 row(s))
-
-=== Task 5a: INNER JOIN - Students Enrolled in Multiple Courses ===
-student_id | student_name   | department             | courses_enrolled
------------+----------------+------------------------+-----------------
-1          | Aarav Sharma   | Computer Science       | 3               
-3          | Karthik Rajan  | Computer Science       | 3               
-2          | Diya Nair      | Data Science           | 2               
-4          | Meera Krishnan | Information Technology | 2               
-6          | Sneha Iyer     | Computer Science       | 2               
-(5 row(s))
-
-=== Task 5b: INNER JOIN + Subquery - Multi-Course Details ===
-student_id | student_name   | course_name                    | enrollment_date | status   
------------+----------------+--------------------------------+-----------------+----------
-1          | Aarav Sharma   | SQL & Relational Databases     | 2026-01-05      | Completed
-1          | Aarav Sharma   | Java Spring Boot Microservices | 2026-01-06      | Active   
-1          | Aarav Sharma   | Cloud Architecture with AWS    | 2026-01-08      | Active   
-2          | Diya Nair      | SQL & Relational Databases     | 2026-01-07      | Completed
-2          | Diya Nair      | Python for Data Analytics      | 2026-01-09      | Active   
-3          | Karthik Rajan  | SQL & Relational Databases     | 2026-01-10      | Active   
-3          | Karthik Rajan  | Java Spring Boot Microservices | 2026-01-11      | Active   
-3          | Karthik Rajan  | Git & DevOps Foundations       | 2026-01-12      | Completed
-4          | Meera Krishnan | Java Spring Boot Microservices | 2026-01-13      | Active   
-4          | Meera Krishnan | Python for Data Analytics      | 2026-01-14      | Active   
-6          | Sneha Iyer     | SQL & Relational Databases     | 2026-01-16      | Completed
-6          | Sneha Iyer     | Cloud Architecture with AWS    | 2026-01-17      | Active   
-(12 row(s))
-
-=== Task 6: LEFT JOIN - All Students Including Unenrolled ===
-student_id | student_name   | department             | enrollment_id | course_name                    | enrollment_date | enrollment_status
------------+----------------+------------------------+---------------+--------------------------------+-----------------+------------------
-1          | Aarav Sharma   | Computer Science       | 1001          | SQL & Relational Databases     | 2026-01-05      | Completed        
-1          | Aarav Sharma   | Computer Science       | 1002          | Java Spring Boot Microservices | 2026-01-06      | Active           
-1          | Aarav Sharma   | Computer Science       | 1003          | Cloud Architecture with AWS    | 2026-01-08      | Active           
-2          | Diya Nair      | Data Science           | 1004          | SQL & Relational Databases     | 2026-01-07      | Completed        
-2          | Diya Nair      | Data Science           | 1005          | Python for Data Analytics      | 2026-01-09      | Active           
-3          | Karthik Rajan  | Computer Science       | 1006          | SQL & Relational Databases     | 2026-01-10      | Active           
-3          | Karthik Rajan  | Computer Science       | 1007          | Java Spring Boot Microservices | 2026-01-11      | Active           
-3          | Karthik Rajan  | Computer Science       | 1008          | Git & DevOps Foundations       | 2026-01-12      | Completed        
-4          | Meera Krishnan | Information Technology | 1009          | Java Spring Boot Microservices | 2026-01-13      | Active           
-4          | Meera Krishnan | Information Technology | 1010          | Python for Data Analytics      | 2026-01-14      | Active           
-5          | Rohan Verma    | Electronics            | 1011          | SQL & Relational Databases     | 2026-01-15      | Active           
-6          | Sneha Iyer     | Computer Science       | 1012          | SQL & Relational Databases     | 2026-01-16      | Completed        
-6          | Sneha Iyer     | Computer Science       | 1013          | Cloud Architecture with AWS    | 2026-01-17      | Active           
-7          | Vikram Menon   | Data Science           | 1014          | Java Spring Boot Microservices | 2026-01-18      | Active           
-8          | Ananya Gupta   | Information Technology | 1015          | Python for Data Analytics      | 2026-01-19      | Pending          
-9          | Pranav Patel   | Computer Science       | 1016          | Git & DevOps Foundations       | 2026-01-20      | Pending          
-10         | Kavya Reddy    | Data Science           | 1017          | Generative AI Engineering      | 2026-01-21      | Pending          
-11         | Siddharth Das  | Electronics            | NULL          | NULL                           | NULL            | NULL             
-12         | Nithya Balaji  | Information Technology | NULL          | NULL                           | NULL            | NULL             
-(19 row(s))
-
-=== Task 7: GROUP BY + COUNT() - Course-wise Enrollment Report ===
-course_id | course_name                    | category     | course_fee | total_enrollments
-----------+--------------------------------+--------------+------------+------------------
-101       | SQL & Relational Databases     | Database     | 8500       | 5                
-102       | Java Spring Boot Microservices | Backend      | 15500      | 4                
-103       | Python for Data Analytics      | Data Science | 12000      | 3                
-104       | Cloud Architecture with AWS    | Cloud        | 19500      | 2                
-105       | Git & DevOps Foundations       | DevOps       | 3500       | 2                
-106       | Generative AI Engineering      | AI & ML      | 25000      | 1                
-(6 row(s))
-
-=== Task 8: HAVING - Courses with > 3 Enrollments ===
-course_id | course_name                    | category | total_enrollments
-----------+--------------------------------+----------+------------------
-101       | SQL & Relational Databases     | Database | 5                
-102       | Java Spring Boot Microservices | Backend  | 4                
-(2 row(s))
-
-=== Task 9: SUM() - Total Revenue from Successful Payments ===
-successful_payments | total_revenue_collected
---------------------+------------------------
-14                  | 171000                 
-(1 row(s))
-
-=== Task 10: VIEW v_student_enrollment_payment ===
-student_name   | course_name                    | enrollment_date | payment_status
----------------+--------------------------------+-----------------+---------------
-Aarav Sharma   | SQL & Relational Databases     | 2026-01-05      | Completed     
-Aarav Sharma   | Java Spring Boot Microservices | 2026-01-06      | Completed     
-Diya Nair      | SQL & Relational Databases     | 2026-01-07      | Completed     
-Aarav Sharma   | Cloud Architecture with AWS    | 2026-01-08      | Completed     
-Diya Nair      | Python for Data Analytics      | 2026-01-09      | Completed     
-Karthik Rajan  | SQL & Relational Databases     | 2026-01-10      | Completed     
-Karthik Rajan  | Java Spring Boot Microservices | 2026-01-11      | Completed     
-Karthik Rajan  | Git & DevOps Foundations       | 2026-01-12      | Completed     
-Meera Krishnan | Java Spring Boot Microservices | 2026-01-13      | Completed     
-Meera Krishnan | Python for Data Analytics      | 2026-01-14      | Completed     
-Rohan Verma    | SQL & Relational Databases     | 2026-01-15      | Completed     
-Sneha Iyer     | SQL & Relational Databases     | 2026-01-16      | Completed     
-Sneha Iyer     | Cloud Architecture with AWS    | 2026-01-17      | Completed     
-Vikram Menon   | Java Spring Boot Microservices | 2026-01-18      | Completed     
-Ananya Gupta   | Python for Data Analytics      | 2026-01-19      | Pending       
-Pranav Patel   | Git & DevOps Foundations       | 2026-01-20      | Failed        
-Kavya Reddy    | Generative AI Engineering      | 2026-01-21      | Not Initiated 
-(17 row(s))
-
-=== Task 11: EXPLAIN QUERY PLAN (idx_enrollment_student_id) ===
-id | parent | notused | detail                                                                
----+--------+---------+-----------------------------------------------------------------------
-3  | 0      | 0       | SEARCH Enrollment USING INDEX idx_enrollment_student_id (student_id=?)
-(1 row(s))
-
-=== Task 13: Enrolled Students with Incomplete/Missing Payment ===
-student_id | student_name | email               | course_name               | enrollment_id | enrollment_date | enrollment_status | payment_status   
------------+--------------+---------------------+---------------------------+---------------+-----------------+-------------------+------------------
-8          | Ananya Gupta | ananya.gupta@edu.in | Python for Data Analytics | 1015          | 2026-01-19      | Pending           | Pending          
-9          | Pranav Patel | pranav.patel@edu.in | Git & DevOps Foundations  | 1016          | 2026-01-20      | Pending           | Failed           
-10         | Kavya Reddy  | kavya.reddy@edu.in  | Generative AI Engineering | 1017          | 2026-01-21      | Pending           | No Payment Record
+=== 4. WHERE - Students in CSE Department ===
+student_id | student_name | department | email            | admission_date
+-----------+--------------+------------+------------------+---------------
+1          | Arun Kumar   | CSE        | arun@gmail.com   | 2025-06-10    
+4          | Divya S      | CSE        | divya@gmail.com  | 2025-06-18    
+8          | Anitha P     | CSE        | anitha@gmail.com | 2025-06-28    
 (3 row(s))
 
-=== Task 12a: Transaction COMMIT Demo ===
+=== 5. BETWEEN - Courses with Fees 5,000 to 20,000 ===
+course_id | course_name         | category    | course_fee
+----------+---------------------+-------------+-----------
+101       | Java Programming    | Programming | 8000      
+102       | Python Programming  | Programming | 12000     
+103       | Database Management | Database    | 6000      
+104       | Web Development     | Development | 15000     
+105       | Machine Learning    | AI          | 20000     
+(5 row(s))
 
-=== After COMMIT: Enrollment 1018 & Payment 5017 Persisted ===
-student_name  | course_name              | enrollment_id | enrollment_status | amount | payment_status
---------------+--------------------------+---------------+-------------------+--------+---------------
-Siddharth Das | Git & DevOps Foundations | 1018          | Active            | 3500   | Completed     
+=== 6. INNER JOIN - Students Enrolled in Multiple Courses ===
+student_id | student_name | total_courses
+-----------+--------------+--------------
+1          | Arun Kumar   | 2            
+2          | Priya Sharma | 2            
+3          | Karthik Raj  | 2            
+4          | Divya S      | 2            
+5          | Rahul M      | 2            
+(5 row(s))
+
+=== 7. LEFT JOIN - All Students Including Unenrolled ===
+student_id | student_name | enrollment_id | course_id
+-----------+--------------+---------------+----------
+1          | Arun Kumar   | 1001          | 101      
+1          | Arun Kumar   | 1002          | 102      
+2          | Priya Sharma | 1003          | 101      
+2          | Priya Sharma | 1004          | 103      
+3          | Karthik Raj  | 1005          | 102      
+3          | Karthik Raj  | 1006          | 104      
+4          | Divya S      | 1007          | 101      
+4          | Divya S      | 1008          | 103      
+5          | Rahul M      | 1009          | 104      
+5          | Rahul M      | 1010          | 105      
+6          | Sneha R      | 1011          | 105      
+7          | Vijay K      | 1012          | 102      
+8          | Anitha P     | 1013          | 101      
+9          | Manoj S      | 1014          | 104      
+10         | Keerthana R  | 1015          | 105      
+(15 row(s))
+
+=== 8. GROUP BY & COUNT() - Course-Wise Enrollment Report ===
+course_id | course_name         | total_enrollments
+----------+---------------------+------------------
+101       | Java Programming    | 4                
+102       | Python Programming  | 3                
+103       | Database Management | 2                
+104       | Web Development     | 3                
+105       | Machine Learning    | 3                
+(5 row(s))
+
+=== 9. HAVING - Courses with > 3 Enrollments ===
+course_name      | total_enrollments
+-----------------+------------------
+Java Programming | 4                
 (1 row(s))
 
-=== Task 12b: Transaction ROLLBACK Demo ===
-Before ROLLBACK tx: payment 5015 -> amount=12000, status=Pending
-During uncommitted tx: payment 5015 -> amount=99999, status=Completed
-After ROLLBACK: payment 5015 restored -> amount=12000, status=Pending
+=== 10. SUM() - Total Revenue from Successful Payments ===
+total_revenue
+-------------
+112000       
+(1 row(s))
+
+=== 11. VIEW - StudentCoursePayment ===
+student_name | course_name         | enrollment_date | payment_status
+-------------+---------------------+-----------------+---------------
+Arun Kumar   | Java Programming    | 2025-07-10      | SUCCESS       
+Arun Kumar   | Python Programming  | 2025-07-12      | PENDING       
+Priya Sharma | Java Programming    | 2025-07-13      | SUCCESS       
+Priya Sharma | Database Management | 2025-07-14      | FAILED        
+Karthik Raj  | Python Programming  | 2025-07-15      | SUCCESS       
+Karthik Raj  | Web Development     | 2025-07-16      | SUCCESS       
+Divya S      | Java Programming    | 2025-07-17      | PENDING       
+Divya S      | Database Management | 2025-07-18      | SUCCESS       
+Rahul M      | Web Development     | 2025-07-19      | SUCCESS       
+Rahul M      | Machine Learning    | 2025-07-20      | PENDING       
+Sneha R      | Machine Learning    | 2025-07-21      | SUCCESS       
+Vijay K      | Python Programming  | 2025-07-22      | FAILED        
+Anitha P     | Java Programming    | 2025-07-23      | SUCCESS       
+Manoj S      | Web Development     | 2025-07-24      | PENDING       
+Keerthana R  | Machine Learning    | 2025-07-25      | SUCCESS       
+(15 row(s))
+
+=== 12. INDEX - EXPLAIN QUERY PLAN (idx_student_enrollment) ===
+id | parent | notused | detail                                                             
+---+--------+---------+--------------------------------------------------------------------
+3  | 0      | 0       | SEARCH Enrollment USING INDEX idx_student_enrollment (student_id=?)
+(1 row(s))
+
+=== 12b. Indexed Lookup - Enrollment WHERE student_id = 1 ===
+enrollment_id | student_id | course_id | enrollment_date | status   
+--------------+------------+-----------+-----------------+----------
+1001          | 1          | 101       | 2025-07-10      | COMPLETED
+1002          | 1          | 102       | 2025-07-12      | ACTIVE   
+(2 row(s))
+
+=== 13a. Transaction ROLLBACK Demo ===
+Before ROLLBACK: payment_id=2001, status=SUCCESS
+Inside uncommitted tx: payment_id=2001, status=FAILED
+After ROLLBACK: payment_id=2001, status=SUCCESS
+
+=== 13b. Transaction COMMIT Demo ===
+After COMMIT: payment_id=2001, status=SUCCESS
+
+=== 14. Enrolled Students with Incomplete Payment (<> 'SUCCESS') ===
+student_id | student_name | course_name         | enrollment_date | payment_status
+-----------+--------------+---------------------+-----------------+---------------
+1          | Arun Kumar   | Python Programming  | 2025-07-12      | PENDING       
+2          | Priya Sharma | Database Management | 2025-07-14      | FAILED        
+4          | Divya S      | Java Programming    | 2025-07-17      | PENDING       
+5          | Rahul M      | Machine Learning    | 2025-07-20      | PENDING       
+7          | Vijay K      | Python Programming  | 2025-07-22      | FAILED        
+9          | Manoj S      | Web Development     | 2025-07-24      | PENDING       
+(6 row(s))
+
+=== 15. Additional CRUD Operations Demo ===
+
+=== CRUD - CREATE & READ (student_id = 11) ===
+student_id | student_name | department | email            | admission_date
+-----------+--------------+------------+------------------+---------------
+11         | Sanjay Kumar | CSE        | sanjay@gmail.com | 2025-07-10    
+(1 row(s))
+
+=== CRUD - UPDATE department -> 'IT' ===
+student_id | student_name | department | email            | admission_date
+-----------+--------------+------------+------------------+---------------
+11         | Sanjay Kumar | IT         | sanjay@gmail.com | 2025-07-10    
+(1 row(s))
+CRUD - DELETE student_id = 11 -> Student count restored to 10.
