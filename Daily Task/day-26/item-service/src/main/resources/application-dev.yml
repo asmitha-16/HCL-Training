@@ -1,0 +1,14 @@
+server:
+  port: 8081
+
+campus:
+  item:
+    environment-label: DEV-SANDBOX
+    expiry-days: 60
+    default-locker-prefix: DEV-LOCKER-
+    privacy-mask-enabled: false
+    max-catalog-page-size: 20
+
+logging:
+  level:
+    com.campus.lostandfound: DEBUG

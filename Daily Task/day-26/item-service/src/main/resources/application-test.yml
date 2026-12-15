@@ -1,0 +1,10 @@
+server:
+  port: 0
+
+campus:
+  item:
+    environment-label: TEST-HARNESS
+    expiry-days: 60
+    default-locker-prefix: TEST-LOCKER-
+    privacy-mask-enabled: true
+    max-catalog-page-size: 10

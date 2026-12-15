@@ -1,0 +1,14 @@
+server:
+  port: 8082
+
+campus:
+  item:
+    environment-label: PRODUCTION-CAMPUS
+    expiry-days: 60
+    default-locker-prefix: LOCKER-SEC-
+    privacy-mask-enabled: true
+    max-catalog-page-size: 50
+
+logging:
+  level:
+    com.campus.lostandfound: INFO

@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: campus-item-service
+  profiles:
+    default: dev
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,env
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Campus Lost & Found — item-service
+    module: M2 Reports Intake Service
+    version: 1.0.0
