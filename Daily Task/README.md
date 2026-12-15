@@ -1,6 +1,6 @@
-# JFS-40 Campus Lost & Found Portal — Daily Tasks (Day 01 to Day 21)
+# JFS-40 Campus Lost & Found Portal — Daily Tasks (Day 01 to Day 24)
 
-This directory contains the daily technical implementations, engineering drills, performance labs, and architectural milestones for the **Campus Lost and Found Portal (JFS-40)**, structured chronologically from **Day 01** to **Day 21**.
+This directory contains the daily technical implementations, engineering drills, performance labs, and architectural milestones for the **Campus Lost and Found Portal (JFS-40)**, structured chronologically from **Day 01** to **Day 24**.
 
 Every daily module strictly enforces the project's Functional Requirements (**FR1 to FR8**) and Non-Functional Requirements (**NFR-P1 to NFR-P4**, **NFR-01 to NFR-14**), using clean Java code without unnecessary scripts or external dependencies.
 
@@ -31,6 +31,9 @@ Every daily module strictly enforces the project's Functional Requirements (**FR
 | **19** | [`day-19/`](day-19/) | **SQL CRUD Operations, Filtering & Seed Scripts** | `employees_departments_lab.sql` (30 employees, 12 filtering/sorting queries, transactional `UPDATE`/`DELETE` safety) + Campus Lost & Found `schema.sql`, `seed.sql` ($\ge$ 20 rows per main table), and `queries.sql` (also in `Project/database/`). |
 | **20** | [`day-20/`](day-20/) | **SQL Joins & Aggregations** | `joins.sql` (`ecommerce_joins_db` with 10 reporting questions: `LEFT JOIN + IS NULL`, revenue per category, `HAVING`, self join, `FULL OUTER` via `UNION`, `COUNT(*)` vs `COUNT(col)`) + 5 FR-aligned project business reports in `reports.sql` (also in `Project/database/reports.sql`) with zero duplicate join inflation. |
 | **21** | [`day-21/`](day-21/) | **Views, Indexing & Constraints** | `constraints.sql` adding `PK`/`FK`/`UNIQUE`/`CHECK`/`NOT NULL`/`DEFAULT`, `ON DELETE CASCADE`/`SET NULL`/`RESTRICT`, composite index `EXPLAIN` before/after, reporting & security views, and `25/25` failing constraint proofs (`11` e-commerce + `14` project incl. FR6 guard), plus updated `Project/database/schema.sql` with 2 justified indexes and `vw_admin_recovery_dashboard`. |
+| **22** | [`day-22/`](day-22/) | **SQL Transactions, ACID & Concurrency Locking** | Bank Transfer Lab (`COMMIT`, forced overdraft `ROLLBACK`, `SAVEPOINT`), two-session Lost Update anomaly & `SELECT ... FOR UPDATE` fix, plus Campus Lost & Found FR6/NFR-05 atomic claim approval, forced handover `ROLLBACK`, and two-officer lock contention screenshots in `transactions.sql`. |
+| **23** | [`day-23/`](day-23/) | **AI Integration (Modern Java + SQL)** | `AiStreamValidationLab.java` (3 AI Stream pipelines verified against known datasets: parallel side-effect mutation, `toMap` duplicate-key crash, `Optional.get()`), `ai_sql_validation.sql` (3 AI SQL reports verified: `LEFT JOIN + WHERE`, M:N join fan-out & `GROUP BY`, `HAVING vs WHERE`), `AI_VALIDATION_LOG.md`, and `Project/AI-USAGE.md` updated with 3 Stream + 3 SQL corrections. |
+| **24** | [`day-24/`](day-24/) | **Assessment 2 — SQL Checkpoint** | Final 3NF `schema.sql`, `seed.sql` ($\ge$ 20 rows per main table), and `queries.sql` solving 10 A2 rubric business questions covering joins, `GROUP BY`/`HAVING`, correlated subqueries, `EXPLAIN` index checks, `vw_admin_recovery_dashboard`, and ACID transactions (`SELECT ... FOR UPDATE`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`). |
 
 ---
 
@@ -38,4 +41,4 @@ Every daily module strictly enforces the project's Functional Requirements (**FR
 
 1. **Strict Domain Alignment:** All exercises reflect campus lost items, found registries, security desk custody lockers, student claims, and resolution workflows.
 2. **Clean Project Workspace:** Only source code, documentation reports, and sample CSV data are stored—no compiled `.class` binaries, scripts, or output dumps.
-3. **Natural Sorting:** Folders are named with two-digit padding (`day-01` through `day-21`) to guarantee chronological ordering across all git clients and web interfaces.
+3. **Natural Sorting:** Folders are named with two-digit padding (`day-01` through `day-24`) to guarantee chronological ordering across all git clients and web interfaces.
