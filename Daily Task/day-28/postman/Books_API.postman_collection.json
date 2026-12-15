@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "Day 28 — School Library Books API",
+    "_postman_id": "a2b3c4d5-2801-4000-8000-000000000001",
+    "description": "Postman v2.1 collection testing CRUD endpoints, query param search, 201 Created + Location header, and 204 No Content on delete.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "createdBookId", "value": "BK-101" }
+  ],
+  "item": [
+    {
+      "name": "1. Search Books by Query Params (GET 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/books?author=Bloch&available=true"
+      }
+    },
+    {
+      "name": "2. Create Book (POST 201 + Location)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Has Location header', () => pm.response.to.have.header('Location'));",
+              "pm.collectionVariables.set('createdBookId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"978-1617294945\",\n  \"title\": \"Spring in Action\",\n  \"author\": \"Craig Walls\",\n  \"category\": \"SPRING\",\n  \"totalCopies\": 4\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/books"
+      }
+    },
+    {
+      "name": "3. Get Created Book by ID (GET 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/books/{{createdBookId}}"
+      }
+    },
+    {
+      "name": "4. Partial Update Book (PATCH 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"availableCopies\": 3\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/books/{{createdBookId}}"
+      }
+    },
+    {
+      "name": "5. Delete Book (DELETE 204 No Content)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 204 No Content', () => pm.response.to.have.status(204));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/books/{{createdBookId}}"
+      }
+    },
+    {
+      "name": "6. Verify Deleted Book Returns 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 404 Not Found', () => pm.response.to.have.status(404));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/books/{{createdBookId}}"
+      }
+    }
+  ]
+}

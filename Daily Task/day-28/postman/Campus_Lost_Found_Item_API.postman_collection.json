@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "Day 28 — Campus Lost & Found Item API (M2)",
+    "_postman_id": "a2b3c4d5-2802-4000-8000-000000000002",
+    "description": "Postman v2.1 collection for Campus Lost & Found Portal /api/v1/lost-reports and /api/v1/found-items endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "createdLostId", "value": "LOST-1001" },
+    { "key": "createdFoundId", "value": "FOUND-2028" }
+  ],
+  "item": [
+    {
+      "name": "1. Filter Lost Reports (GET 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/lost-reports?category=ELECTRONICS"
+      }
+    },
+    {
+      "name": "2. Create Lost Report (POST 201 + Location)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Location header set', () => pm.response.to.have.header('Location'));",
+              "pm.collectionVariables.set('createdLostId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reporterUserId\": \"USR-011\",\n  \"categoryCode\": \"ELECTRONICS\",\n  \"locationCode\": \"LOC-CAF-01\",\n  \"title\": \"Samsung Galaxy Buds2 Pro\",\n  \"description\": \"Left on cafeteria counter\",\n  \"lostDate\": \"2026-12-03\",\n  \"brand\": \"Samsung\",\n  \"color\": \"Purple\",\n  \"estimatedValue\": 170.00\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/lost-reports"
+      }
+    },
+    {
+      "name": "3. Update Lost Report Status (PATCH 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Status updated to MATCHED', () => pm.expect(pm.response.json().status).to.eql('MATCHED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"MATCHED\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/lost-reports/{{createdLostId}}"
+      }
+    },
+    {
+      "name": "4. Delete Lost Report (DELETE 204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 204 No Content', () => pm.response.to.have.status(204));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/lost-reports/{{createdLostId}}"
+      }
+    },
+    {
+      "name": "5. Get Found Item as Student — Masked Photo (GET 200, NFR-P1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Photo is masked for student', () => pm.expect(pm.response.json().photoMasked).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Campus-Role", "value": "STUDENT" }],
+        "url": "{{baseUrl}}/api/v1/found-items/FOUND-2028"
+      }
+    },
+    {
+      "name": "6. Log Found Item (POST 201 + Location + 60-Day Expiry)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Location header set', () => pm.response.to.have.header('Location'));",
+              "pm.collectionVariables.set('createdFoundId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Campus-Role", "value": "SECURITY_DESK" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"finderUserId\": \"USR-004\",\n  \"categoryCode\": \"KEYS\",\n  \"locationCode\": \"LOC-ENG-01\",\n  \"title\": \"Silver Yamaha Scooter Key\",\n  \"description\": \"Found on engineering quad path\",\n  \"foundDate\": \"2026-12-03\",\n  \"custodyLockerId\": \"LOCKER-SEC-C07\",\n  \"secretVerificationHint\": \"Black leather fob stamped Y\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/found-items"
+      }
+    },
+    {
+      "name": "7. Delete Claim-Pending Found Item Conflict (DELETE 409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 409 Conflict', () => pm.response.to.have.status(409));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/found-items/FOUND-2024"
+      }
+    },
+    {
+      "name": "8. Delete Created Found Item (DELETE 204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 204 No Content', () => pm.response.to.have.status(204));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/found-items/{{createdFoundId}}"
+      }
+    }
+  ]
+}

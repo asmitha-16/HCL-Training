@@ -1,6 +1,6 @@
-# JFS-40 Campus Lost & Found Portal — Daily Tasks (Day 01 to Day 24)
+# JFS-40 Campus Lost & Found Portal — Daily Tasks (Day 01 to Day 28)
 
-This directory contains the daily technical implementations, engineering drills, performance labs, and architectural milestones for the **Campus Lost and Found Portal (JFS-40)**, structured chronologically from **Day 01** to **Day 24**.
+This directory contains the daily technical implementations, engineering drills, performance labs, and architectural milestones for the **Campus Lost and Found Portal (JFS-40)**, structured chronologically from **Day 01** to **Day 28**.
 
 Every daily module strictly enforces the project's Functional Requirements (**FR1 to FR8**) and Non-Functional Requirements (**NFR-P1 to NFR-P4**, **NFR-01 to NFR-14**), using clean Java code without unnecessary scripts or external dependencies.
 
@@ -34,6 +34,10 @@ Every daily module strictly enforces the project's Functional Requirements (**FR
 | **22** | [`day-22/`](day-22/) | **SQL Transactions, ACID & Concurrency Locking** | Bank Transfer Lab (`COMMIT`, forced overdraft `ROLLBACK`, `SAVEPOINT`), two-session Lost Update anomaly & `SELECT ... FOR UPDATE` fix, plus Campus Lost & Found FR6/NFR-05 atomic claim approval, forced handover `ROLLBACK`, and two-officer lock contention screenshots in `transactions.sql`. |
 | **23** | [`day-23/`](day-23/) | **AI Integration (Modern Java + SQL)** | `AiStreamValidationLab.java` (3 AI Stream pipelines verified against known datasets: parallel side-effect mutation, `toMap` duplicate-key crash, `Optional.get()`), `ai_sql_validation.sql` (3 AI SQL reports verified: `LEFT JOIN + WHERE`, M:N join fan-out & `GROUP BY`, `HAVING vs WHERE`), `AI_VALIDATION_LOG.md`, and `Project/AI-USAGE.md` updated with 3 Stream + 3 SQL corrections. |
 | **24** | [`day-24/`](day-24/) | **Assessment 2 — SQL Checkpoint** | Final 3NF `schema.sql`, `seed.sql` ($\ge$ 20 rows per main table), and `queries.sql` solving 10 A2 rubric business questions covering joins, `GROUP BY`/`HAVING`, correlated subqueries, `EXPLAIN` index checks, `vw_admin_recovery_dashboard`, and ACID transactions (`SELECT ... FOR UPDATE`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`). |
+| **25** | [`day-25/`](day-25/) | **Spring Core Concepts (`IoC`, Constructor DI, Scopes, Lifecycle)** | `NotificationLab` Maven project (`EmailNotificationSender` `@Primary`, `SmsNotificationSender` `@Qualifier`, `@Bean AlertAuditRecorder`, `singleton` vs `prototype` identity hash codes, `@PostConstruct`/`@PreDestroy`) + `PROJECT_BEANS_PLAN.md` mapping all Campus Lost & Found services, repositories, and strategies. |
+| **26** | [`day-26/`](day-26/) | **Spring Boot Fundamentals (`item-service` Skeleton & Profiles)** | Layered `item-service` Spring Boot 3.5.16 app (`spring-boot-starter-web`, `actuator`, `devtools`) with `@ConfigurationProperties`, `dev`/`prod`/`test` YAML profiles, `--debug` auto-configuration `CONDITIONS EVALUATION REPORT`, and live profile verification. |
+| **27** | [`day-27/`](day-27/) | **REST Design Principles & API Review** | `SCHOOL_LIBRARY_API_REVIEW.md` (resource-oriented `/api/v1` School Library API + critique/fix of 10 bad endpoints) and `CAMPUS_LOST_FOUND_API_DESIGN.md` (24-endpoint `/api/v1` API design table extending `Project/openapi.json`). |
+| **28** | [`day-28/`](day-28/) | **RESTful API Development — Part 1 (Controllers & DTOs)** | `books-api` (`BookController`, `BookDtos`, `BookMapper`, `201 + Location`, `204`) + `campus-item-api` (`LostReportController`, `FoundItemController`, NFR-P1 photo masking, RFC 7807 `ProblemDetail`, `MockMvc` tests) + Postman v2.1 collections. |
 
 ---
 
@@ -41,4 +45,4 @@ Every daily module strictly enforces the project's Functional Requirements (**FR
 
 1. **Strict Domain Alignment:** All exercises reflect campus lost items, found registries, security desk custody lockers, student claims, and resolution workflows.
 2. **Clean Project Workspace:** Only source code, documentation reports, and sample CSV data are stored—no compiled `.class` binaries, scripts, or output dumps.
-3. **Natural Sorting:** Folders are named with two-digit padding (`day-01` through `day-24`) to guarantee chronological ordering across all git clients and web interfaces.
+3. **Natural Sorting:** Folders are named with two-digit padding (`day-01` through `day-28`) to guarantee chronological ordering across all git clients and web interfaces.
