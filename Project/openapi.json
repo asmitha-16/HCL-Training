@@ -1,0 +1,135 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Campus Lost & Found Platform API (JFS-40)",
+    "description": "Standardized OpenAPI 3.0.3 contract covering M1 Auth, M2 Lost/Found Intake (FR1, FR2), M3 Auto-Matching (FR3), M4 Claims & Handover (FR4, FR5, FR6), and M5 Expiry & Analytics (FR7, FR8).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Localhost Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "ProblemDetail": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer", "format": "int32" },
+          "detail": { "type": "string" },
+          "errors": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/lost-reports": {
+      "get": {
+        "summary": "List paginated lost item reports (FR1, NFR-04)",
+        "responses": {
+          "200": { "description": "Paginated lost reports retrieved" }
+        }
+      },
+      "post": {
+        "summary": "Report a lost item (FR1)",
+        "responses": {
+          "201": { "description": "Lost report created with Location header" },
+          "400": { "description": "Validation failed (ProblemDetail)" }
+        }
+      }
+    },
+    "/api/v1/found-items": {
+      "get": {
+        "summary": "List found items with NFR-P1 photo masking (FR2, NFR-P1)",
+        "responses": {
+          "200": { "description": "Found items list retrieved" }
+        }
+      },
+      "post": {
+        "summary": "Log a found item with custody locker and 60-day expiry (FR2, FR7)",
+        "responses": {
+          "201": { "description": "Found item logged with Location header" },
+          "400": { "description": "Validation failed (ProblemDetail)" }
+        }
+      }
+    },
+    "/api/v1/lost-reports/{id}/matches": {
+      "get": {
+        "summary": "Retrieve ranked match suggestions for a lost report (FR3, NFR-P2)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Array of scored matches returned in < 1s" },
+          "404": { "description": "Lost report not found" }
+        }
+      }
+    },
+    "/api/v1/found-items/{id}/claims": {
+      "post": {
+        "summary": "Submit ownership claim answering challenge questions (FR4)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "201": { "description": "Claim registered with PENDING_VERIFICATION status" },
+          "409": { "description": "Found item already claimed or handed over" }
+        }
+      }
+    },
+    "/api/v1/claims/{claimId}": {
+      "patch": {
+        "summary": "Approve or reject a claim with FR6 anti-duplicate guard (FR6)",
+        "parameters": [
+          { "name": "claimId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Claim decision recorded" },
+          "409": { "description": "FR6 conflict: item already has an approved claim" }
+        }
+      }
+    },
+    "/api/v1/handovers": {
+      "post": {
+        "summary": "Record verified physical item handover at security desk (FR5)",
+        "responses": {
+          "201": { "description": "Handover completed and item marked HANDED_OVER" }
+        }
+      }
+    },
+    "/api/v1/expiry-batches": {
+      "post": {
+        "summary": "Trigger 60-day unclaimed item donation batch (FR7)",
+        "responses": {
+          "201": { "description": "Donation batch manifest generated" }
+        }
+      }
+    },
+    "/api/v1/analytics/recovery-rate": {
+      "get": {
+        "summary": "Admin recovery rate & KPI metrics (FR8)",
+        "responses": {
+          "200": { "description": "Recovery statistics object" }
+        }
+      }
+    },
+    "/actuator/health": {
+      "get": {
+        "summary": "System Health & Observability Endpoint (NFR-11)",
+        "responses": {
+          "200": { "description": "Status UP" }
+        }
+      }
+    }
+  }
+}

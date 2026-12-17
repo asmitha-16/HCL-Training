@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "Day 29 — Campus Lost & Found Item API (Part 2: Content Negotiation, PATCH, Nested)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Found Item as XML (Security Desk)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "Accept", "value": "application/xml"},
+          {"key": "X-Campus-Role", "value": "SECURITY_DESK"}
+        ],
+        "url": {"raw": "http://localhost:8080/api/v1/found-items/FND-201", "host": ["http://localhost:8080"], "path": ["api", "v1", "found-items", "FND-201"]}
+      }
+    },
+    {
+      "name": "PATCH Found Item Locker",
+      "request": {
+        "method": "PATCH",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"custodyLockerId\": \"LOCKER-E15\"\n}"},
+        "url": {"raw": "http://localhost:8080/api/v1/found-items/FND-201", "host": ["http://localhost:8080"], "path": ["api", "v1", "found-items", "FND-201"]}
+      }
+    },
+    {
+      "name": "GET Nested Lost Report Matches (FR3)",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Accept", "value": "application/json"}],
+        "url": {"raw": "http://localhost:8080/api/v1/lost-reports/LOST-101/matches?minScore=0.30", "host": ["http://localhost:8080"], "path": ["api", "v1", "lost-reports", "LOST-101", "matches"]}
+      }
+    },
+    {
+      "name": "GET Nested Category Found Items",
+      "request": {
+        "method": "GET",
+        "url": {"raw": "http://localhost:8080/api/v1/categories/ELECTRONICS/found-items", "host": ["http://localhost:8080"], "path": ["api", "v1", "categories", "ELECTRONICS", "found-items"]}
+      }
+    },
+    {
+      "name": "GET Nested Location Lost Reports",
+      "request": {
+        "method": "GET",
+        "url": {"raw": "http://localhost:8080/api/v1/locations/LOC-LIB-01/lost-reports", "host": ["http://localhost:8080"], "path": ["api", "v1", "locations", "LOC-LIB-01", "lost-reports"]}
+      }
+    },
+    {
+      "name": "POST Nested Claim Under Found Item (FR4)",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"claimantUserId\": \"USR-STU-01\",\n  \"lostReportId\": \"LOST-101\",\n  \"verificationAnswer\": \"GitHub Octocat sticker and scratch on right USB-C\"\n}"},
+        "url": {"raw": "http://localhost:8080/api/v1/found-items/FND-201/claims", "host": ["http://localhost:8080"], "path": ["api", "v1", "found-items", "FND-201", "claims"]}
+      }
+    }
+  ]
+}
