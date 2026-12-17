@@ -1,0 +1,295 @@
+================================================================================
+TEST: 1. GET all seeded students
+REQUEST: GET http://localhost:8080/api/v1/students
+STATUS: 200 
+RESPONSE:
+[
+    {
+        "id":  1,
+        "studentCode":  "STU-001",
+        "fullName":  "Aarav Sharma",
+        "email":  "aarav.sharma@hcl.edu",
+        "department":  "Computer Science",
+        "enrollmentYear":  2024,
+        "marks":  92,
+        "grade":  "A+",
+        "status":  "ACTIVE",
+        "createdAt":  "2026-12-17T07:50:37.658410Z",
+        "updatedAt":  "2026-12-17T07:50:37.658410Z"
+    },
+    {
+        "id":  2,
+        "studentCode":  "STU-002",
+        "fullName":  "Diya Nair",
+        "email":  "diya.nair@hcl.edu",
+        "department":  "Information Tech",
+        "enrollmentYear":  2024,
+        "marks":  86,
+        "grade":  "A",
+        "status":  "ACTIVE",
+        "createdAt":  "2026-12-17T07:50:37.696939Z",
+        "updatedAt":  "2026-12-17T07:50:37.696939Z"
+    },
+    {
+        "id":  3,
+        "studentCode":  "STU-003",
+        "fullName":  "Karthik Rajan",
+        "email":  "karthik.rajan@hcl.edu",
+        "department":  "Computer Science",
+        "enrollmentYear":  2023,
+        "marks":  74,
+        "grade":  "B",
+        "status":  "ACTIVE",
+        "createdAt":  "2026-12-17T07:50:37.697939Z",
+        "updatedAt":  "2026-12-17T07:50:37.697939Z"
+    },
+    {
+        "id":  4,
+        "studentCode":  "STU-004",
+        "fullName":  "Meera Krishnan",
+        "email":  "meera.krishnan@hcl.edu",
+        "department":  "Data Science",
+        "enrollmentYear":  2023,
+        "marks":  95,
+        "grade":  "A+",
+        "status":  "GRADUATED",
+        "createdAt":  "2026-12-17T07:50:37.697939Z",
+        "updatedAt":  "2026-12-17T07:50:37.697939Z"
+    },
+    {
+        "id":  5,
+        "studentCode":  "STU-005",
+        "fullName":  "Rohan Verma",
+        "email":  "rohan.verma@hcl.edu",
+        "department":  "Electronics",
+        "enrollmentYear":  2023,
+        "marks":  58,
+        "grade":  "D",
+        "status":  "PROBATION",
+        "createdAt":  "2026-12-17T07:50:37.698938Z",
+        "updatedAt":  "2026-12-17T07:50:37.698938Z"
+    }
+]
+================================================================================
+TEST: 2. GET filtered students (department=Computer Science, minMarks=80)
+REQUEST: GET http://localhost:8080/api/v1/students?department=Computer%20Science&minMarks=80
+STATUS: 200 
+RESPONSE:
+{
+    "id":  1,
+    "studentCode":  "STU-001",
+    "fullName":  "Aarav Sharma",
+    "email":  "aarav.sharma@hcl.edu",
+    "department":  "Computer Science",
+    "enrollmentYear":  2024,
+    "marks":  92,
+    "grade":  "A+",
+    "status":  "ACTIVE",
+    "createdAt":  "2026-12-17T07:50:37.658410Z",
+    "updatedAt":  "2026-12-17T07:50:37.658410Z"
+}
+================================================================================
+TEST: 3. GET student by ID (1)
+REQUEST: GET http://localhost:8080/api/v1/students/1
+STATUS: 200 
+RESPONSE:
+{
+    "id":  1,
+    "studentCode":  "STU-001",
+    "fullName":  "Aarav Sharma",
+    "email":  "aarav.sharma@hcl.edu",
+    "department":  "Computer Science",
+    "enrollmentYear":  2024,
+    "marks":  92,
+    "grade":  "A+",
+    "status":  "ACTIVE",
+    "createdAt":  "2026-12-17T07:50:37.658410Z",
+    "updatedAt":  "2026-12-17T07:50:37.658410Z"
+}
+================================================================================
+TEST: 4. GET student by code (STU-004)
+REQUEST: GET http://localhost:8080/api/v1/students/code/STU-004
+STATUS: 200 
+RESPONSE:
+{
+    "id":  4,
+    "studentCode":  "STU-004",
+    "fullName":  "Meera Krishnan",
+    "email":  "meera.krishnan@hcl.edu",
+    "department":  "Data Science",
+    "enrollmentYear":  2023,
+    "marks":  95,
+    "grade":  "A+",
+    "status":  "GRADUATED",
+    "createdAt":  "2026-12-17T07:50:37.697939Z",
+    "updatedAt":  "2026-12-17T07:50:37.697939Z"
+}
+================================================================================
+TEST: 5. POST create new student (201 Created)
+REQUEST: POST http://localhost:8080/api/v1/students
+BODY:
+{
+  "studentCode": "STU-101",
+  "fullName": "Priya Sundaram",
+  "email": "priya.sundaram@hcl.edu",
+  "department": "Computer Science",
+  "enrollmentYear": 2025,
+  "marks": 91
+}
+STATUS: 201 
+LOCATION: http://localhost:8080/api/v1/students/6
+RESPONSE:
+{
+    "id":  6,
+    "studentCode":  "STU-101",
+    "fullName":  "Priya Sundaram",
+    "email":  "priya.sundaram@hcl.edu",
+    "department":  "Computer Science",
+    "enrollmentYear":  2025,
+    "marks":  91,
+    "grade":  "A+",
+    "status":  "ACTIVE",
+    "createdAt":  "2026-12-17T07:50:45.993070900Z",
+    "updatedAt":  "2026-12-17T07:50:45.993070900Z"
+}
+================================================================================
+TEST: 6. PUT full replacement of student (6)
+REQUEST: PUT http://localhost:8080/api/v1/students/6
+BODY:
+{
+  "studentCode": "STU-101",
+  "fullName": "Priya Sundaram Iyer",
+  "email": "priya.iyer@hcl.edu",
+  "department": "Data Science",
+  "enrollmentYear": 2025,
+  "marks": 86,
+  "status": "ACTIVE"
+}
+STATUS: 200 
+RESPONSE:
+{
+    "id":  6,
+    "studentCode":  "STU-101",
+    "fullName":  "Priya Sundaram Iyer",
+    "email":  "priya.iyer@hcl.edu",
+    "department":  "Data Science",
+    "enrollmentYear":  2025,
+    "marks":  86,
+    "grade":  "A",
+    "status":  "ACTIVE",
+    "createdAt":  "2026-12-17T07:50:45.993071Z",
+    "updatedAt":  "2026-12-17T07:50:45.993071Z"
+}
+================================================================================
+TEST: 7. PATCH partial update of student (6)
+REQUEST: PATCH http://localhost:8080/api/v1/students/6
+BODY:
+{
+  "marks": 96,
+  "status": "GRADUATED"
+}
+STATUS: 200 
+RESPONSE:
+{
+    "id":  6,
+    "studentCode":  "STU-101",
+    "fullName":  "Priya Sundaram Iyer",
+    "email":  "priya.iyer@hcl.edu",
+    "department":  "Data Science",
+    "enrollmentYear":  2025,
+    "marks":  96,
+    "grade":  "A+",
+    "status":  "GRADUATED",
+    "createdAt":  "2026-12-17T07:50:45.993071Z",
+    "updatedAt":  "2026-12-17T07:50:46.065552Z"
+}
+================================================================================
+TEST: 8. POST validation failure (@Valid + @ControllerAdvice -> 400 Bad Request)
+REQUEST: POST http://localhost:8080/api/v1/students
+BODY:
+{
+  "studentCode": "bad",
+  "fullName": "",
+  "email": "not-an-email",
+  "department": "X",
+  "enrollmentYear": 2015,
+  "marks": 120
+}
+STATUS: 400 
+RESPONSE:
+{
+    "timestamp":  "2026-12-17T07:50:46.169779200Z",
+    "status":  400,
+    "error":  "Bad Request",
+    "message":  "Validation failed for one or more request fields",
+    "path":  "/api/v1/students",
+    "fieldErrors":  {
+                        "fullName":  "Full name must be between 2 and 80 characters",
+                        "marks":  "Marks must not exceed 100",
+                        "department":  "Department must be between 2 and 50 characters",
+                        "studentCode":  "Student code must match format like STU-001 (2-5 uppercase letters, hyphen, 3-6 digits)",
+                        "enrollmentYear":  "Enrollment year must be at least 2020",
+                        "email":  "Email must be a valid email address"
+                    }
+}
+================================================================================
+TEST: 9. POST duplicate studentCode (409 Conflict)
+REQUEST: POST http://localhost:8080/api/v1/students
+BODY:
+{
+  "studentCode": "STU-001",
+  "fullName": "Another Student",
+  "email": "another@hcl.edu",
+  "department": "IT",
+  "enrollmentYear": 2025,
+  "marks": 80
+}
+STATUS: 409 
+RESPONSE:
+{
+    "timestamp":  "2026-12-17T07:50:46.221424600Z",
+    "status":  409,
+    "error":  "Conflict",
+    "message":  "Student code already exists: STU-001",
+    "path":  "/api/v1/students",
+    "fieldErrors":  {
+
+                    }
+}
+================================================================================
+TEST: 10. PATCH empty body (400 Bad Request)
+REQUEST: PATCH http://localhost:8080/api/v1/students/6
+BODY:
+{}
+STATUS: 400 
+RESPONSE:
+{
+    "timestamp":  "2026-12-17T07:50:46.232437200Z",
+    "status":  400,
+    "error":  "Bad Request",
+    "message":  "PATCH request must specify at least one updatable field (fullName, email, department, enrollmentYear, marks, status)",
+    "path":  "/api/v1/students/6",
+    "fieldErrors":  {
+
+                    }
+}
+================================================================================
+TEST: 11. DELETE student (6 -> 204 No Content)
+REQUEST: DELETE http://localhost:8080/api/v1/students/6
+STATUS: 204 
+RESPONSE: <empty body>
+================================================================================
+TEST: 12. GET deleted student (6 -> 404 Not Found)
+REQUEST: GET http://localhost:8080/api/v1/students/6
+STATUS: 404 
+RESPONSE:
+{
+    "timestamp":  "2026-12-17T07:50:46.281784800Z",
+    "status":  404,
+    "error":  "Not Found",
+    "message":  "Student not found with id: 6",
+    "path":  "/api/v1/students/6",
+    "fieldErrors":  {
+
+                    }
+}
