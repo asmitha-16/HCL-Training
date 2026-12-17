@@ -1,0 +1,15 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: spring-security-jwt-lab
+
+app:
+  security:
+    jwt:
+      # Override JWT_SECRET in real deployments; default is strictly for local training/testing
+      secret: ${JWT_SECRET:mock6-training-only-hmac-sha256-secret-key-32bytes!}
+      issuer: hcl-mock6-auth
+      audience: student-api
+      expiration-seconds: 3600
