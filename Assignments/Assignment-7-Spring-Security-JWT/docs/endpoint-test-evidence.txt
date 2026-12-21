@@ -1,0 +1,30 @@
+﻿Assignment 7 - Spring Security and JWT: Endpoint & Unit Test Evidence
+Executed via: mvn test (Spring Boot 3.5.16, JUnit 5, MockMvc)
+Timestamp (UTC): 2026-12-21T04:00:13Z
+Credentials: test-only accounts (student.test, admin.test); raw JWT values redacted.
+==============================================================================
+
+[INFO] Running com.hcl.assignment7.security.jwt.JwtServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.673 s -- in com.hcl.assignment7.security.jwt.JwtServiceTest
+[INFO] Running com.hcl.assignment7.security.SecurityIntegrationTest
+[EVIDENCE] GET /api/protected/profile (missing token) -> HTTP 401 | body={"timestamp":"2026-12-21T04:00:11.461408400Z","status":401,"error":"Unauthorized","message":"Authentication required: provide a valid Bearer JWT","path":"/api/protected/profile"}
+[EVIDENCE] POST /api/auth/login (student.test) -> HTTP 200 | tokenType=Bearer | roles=["ROLE_STUDENT"] | expiresInSeconds=900 | accessToken=<redacted-jwt>
+[EVIDENCE] GET /api/protected/profile (tampered signature) -> HTTP 401 | body={"timestamp":"2026-12-21T04:00:12.243873500Z","status":401,"error":"Unauthorized","message":"Invalid JWT signature","path":"/api/protected/profile"}
+[EVIDENCE] GET /api/protected/profile (expired JWT) -> HTTP 401 | body={"timestamp":"2026-12-21T04:00:12.247876500Z","status":401,"error":"Unauthorized","message":"JWT has expired","path":"/api/protected/profile"}
+[EVIDENCE] GET /api/unmapped/route (fail-closed check) -> HTTP 401 | body={"timestamp":"2026-12-21T04:00:12.253389100Z","status":401,"error":"Unauthorized","message":"Authentication required: provide a valid Bearer JWT","path":"/api/unmapped/route"}
+[EVIDENCE] GET /api/public/health (no token) -> HTTP 200 | body={"status":"UP","service":"assignment7-spring-security-jwt","access":"PUBLIC","timestamp":"2026-12-21T04:00:12.264225900Z"}
+[EVIDENCE] POST /api/auth/login (invalid password) -> HTTP 401 | body={"timestamp":"2026-12-21T04:00:12.567014100Z","status":401,"error":"Unauthorized","message":"Invalid username or password","path":"/api/auth/login"}
+[EVIDENCE] POST /api/auth/login (blank payload) -> HTTP 400 | body={"timestamp":"2026-12-21T04:00:12.576151700Z","status":400,"error":"Bad Request","message":"password: Password is required; username: Username is required","path":"/api/auth/login"}
+[EVIDENCE] POST /api/auth/login (student.test) -> HTTP 200 | tokenType=Bearer | roles=["ROLE_STUDENT"] | expiresInSeconds=900 | accessToken=<redacted-jwt>
+[EVIDENCE] GET /api/protected/profile (ROLE_STUDENT) -> HTTP 200 | body={"username":"student.test","roles":["ROLE_STUDENT"],"access":"AUTHENTICATED","message":"Protected profile retrieved successfully"}
+[EVIDENCE] GET /api/students/dashboard (ROLE_STUDENT) -> HTTP 200 | body={"user":"student.test","roles":["ROLE_STUDENT"],"access":"ROLE_STUDENT or ROLE_ADMIN","enrolledCourses":["Spring Security","JWT & OAuth2","REST API Design"],"pendingAssignments":1}
+[EVIDENCE] GET /api/admin/users (ROLE_STUDENT -> 403) -> HTTP 403 | body={"timestamp":"2026-12-21T04:00:12.935812600Z","status":403,"error":"Forbidden","message":"Insufficient role permissions for this resource","path":"/api/admin/users"}
+[EVIDENCE] GET /api/admin/overview (ROLE_STUDENT -> 403) -> HTTP 403 | body={"timestamp":"2026-12-21T04:00:12.936810800Z","status":403,"error":"Forbidden","message":"Insufficient role permissions for this resource","path":"/api/admin/overview"}
+[EVIDENCE] POST /api/auth/login (admin.test) -> HTTP 200 | tokenType=Bearer | roles=["ROLE_ADMIN"] | expiresInSeconds=900 | accessToken=<redacted-jwt>
+[EVIDENCE] GET /api/protected/profile (ROLE_ADMIN) -> HTTP 200 | body={"username":"admin.test","roles":["ROLE_ADMIN"],"access":"AUTHENTICATED","message":"Protected profile retrieved successfully"}
+[EVIDENCE] GET /api/students/dashboard (ROLE_ADMIN) -> HTTP 200 | body={"user":"admin.test","roles":["ROLE_ADMIN"],"access":"ROLE_STUDENT or ROLE_ADMIN","enrolledCourses":["Spring Security","JWT & OAuth2","REST API Design"],"pendingAssignments":1}
+[EVIDENCE] GET /api/admin/users (ROLE_ADMIN) -> HTTP 200 | body={"requestedBy":"admin.test","access":"ROLE_ADMIN only","totalUsers":2,"users":[{"role":"ROLE_STUDENT","credentialType":"TEST_ONLY","username":"student.test"},{"role":"ROLE_ADMIN","credentialType":"TEST_ONLY","username":"admin.test"}]}
+[EVIDENCE] GET /api/admin/overview (ROLE_ADMIN) -> HTTP 200 | body={"requestedBy":"admin.test","access":"ROLE_ADMIN only","activeMode":"STATELESS_JWT","passwordHashing":"BCrypt (strength 12)","csrfPolicy":"DISABLED (Bearer token only, no session cookies)"}
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.817 s -- in com.hcl.assignment7.security.SecurityIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
