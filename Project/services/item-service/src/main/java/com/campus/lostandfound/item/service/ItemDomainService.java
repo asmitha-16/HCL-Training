@@ -38,6 +38,20 @@ public class ItemDomainService {
     }
 
     @Transactional(readOnly = true)
+    public List<CategoryResponse> listCategories() {
+        return categoryRepo.findAll(Sort.by("categoryCode").ascending()).stream()
+                .map(c -> new CategoryResponse(c.getCategoryCode(), c.getDisplayName(), c.getDefaultExpiryDays()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<LocationResponse> listLocations() {
+        return locationRepo.findAll(Sort.by("locationCode").ascending()).stream()
+                .map(l -> new LocationResponse(l.getLocationCode(), l.getBuildingName(), l.getFloorOrZone(), l.getCustodyDeskRef()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public Page<LostReportResponse> listLost(int page, Integer size) {
         Pageable pageable = PageRequest.of(Math.max(0, page), clampSize(size), Sort.by("lostDate").descending());
         return lostRepo.findAllWithDetails(pageable).map(this::toLostResponse);
@@ -58,7 +72,7 @@ public class ItemDomainService {
 
         String id = "LOST-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         LostReportEntity saved = lostRepo.save(new LostReportEntity(
-                id, req.reporterUserId(), cat, loc, req.title().trim(), req.description().trim(),
+                id, req.reporterUserId().trim(), cat, loc, req.title().trim(), req.description().trim(),
                 req.lostDate(), req.estimatedValue()
         ));
         return toLostResponse(saved);
@@ -68,10 +82,17 @@ public class ItemDomainService {
     public LostReportResponse patchLost(String id, PatchLostReportRequest req) {
         LostReportEntity e = lostRepo.findByIdWithDetails(id)
                 .orElseThrow(() -> new NoSuchElementException("Lost report not found: " + id));
-        if (req.title() != null && !req.title().isBlank()) e.setTitle(req.title().trim());
-        if (req.description() != null && !req.description().isBlank()) e.setDescription(req.description().trim());
-        if (req.status() != null && !req.status().isBlank()) e.setStatus(req.status().toUpperCase());
+        if (req.title() != null) e.setTitle(req.title().trim());
+        if (req.description() != null) e.setDescription(req.description().trim());
+        if (req.status() != null) e.setStatus(req.status().trim().toUpperCase());
         return toLostResponse(lostRepo.save(e));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteLost(String id) {
+        LostReportEntity e = lostRepo.findByIdWithDetails(id)
+                .orElseThrow(() -> new NoSuchElementException("Lost report not found: " + id));
+        lostRepo.delete(e);
     }
 
     @Transactional(readOnly = true)
@@ -95,15 +116,29 @@ public class ItemDomainService {
 
         String id = "FND-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         String rawPhoto = (req.originalPhotoUrl() == null || req.originalPhotoUrl().isBlank())
-                ? "https://campus.local/photos/raw/" + id + ".png" : req.originalPhotoUrl();
+                ? "https://campus.local/photos/raw/" + id + ".png" : req.originalPhotoUrl().trim();
         String maskedPhoto = "https://campus.local/photos/masked/" + id + ".png";
 
         FoundItemEntity saved = foundRepo.save(new FoundItemEntity(
-                id, req.finderUserId(), cat, loc, req.title().trim(), req.description().trim(),
-                req.foundDate(), req.custodyLockerId().toUpperCase(), req.secretVerificationHint().trim(),
+                id, req.finderUserId().trim(), cat, loc, req.title().trim(), req.description().trim(),
+                req.foundDate(), req.custodyLockerId().trim().toUpperCase(), req.secretVerificationHint().trim(),
                 rawPhoto, maskedPhoto
         ));
         return toFoundResponse(saved, isSecurity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public FoundItemResponse patchFound(String id, PatchFoundItemRequest req, boolean isSecurity) {
+        FoundItemEntity f = foundRepo.findByIdWithDetails(id)
+                .orElseThrow(() -> new NoSuchElementException("Found item not found: " + id));
+        if ("HANDED_OVER".equalsIgnoreCase(f.getStatus()) && req.status() != null
+                && !"HANDED_OVER".equalsIgnoreCase(req.status())) {
+            throw new IllegalStateException("Cannot revert a handed-over item: " + id);
+        }
+        if (req.description() != null) f.setDescription(req.description().trim());
+        if (req.custodyLockerId() != null) f.setCustodyLockerId(req.custodyLockerId().trim().toUpperCase());
+        if (req.status() != null) f.setStatus(req.status().trim().toUpperCase());
+        return toFoundResponse(foundRepo.save(f), isSecurity);
     }
 
     @Transactional(readOnly = true)

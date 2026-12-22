@@ -282,15 +282,15 @@ A user story is considered complete when:
 - **NFR-P3: Claim Fraud Audit Trail**: Every status transition (claim submission, review, approval, handover) generates a cryptographic SHA-256 hash linked to the prior event block.
 - **NFR-P4: Accessible & Responsive UI**: WCAG 2.1 AA compliant UI supporting Desktop, Tablet, and Mobile across Student, Security, and Admin personas.
 
-### Platform NFR Compliance Matrix (`NFR-01` – `NFR-14`) & Spring Boot Progression (`Day 25` – `Day 34`)
-- **NFR-01 / NFR-02 / NFR-03 (Security & Secrets):** JWT Bearer `@SecurityScheme` in OpenAPI (`day-31`), role-gated `X-Campus-Role` / RBAC endpoints, parameterized JPA queries (`day-32`–`day-34`), and externalized `${DB_PASSWORD}` env configuration (`day-32/item-service/src/main/resources/application-mysql.yml`).
-- **NFR-04 (Performance & Pagination):** `Pageable` pagination (`default = 20, max = 100`) + `JOIN FETCH` N+1 elimination verified in `day-33/campus-portal-jpa` and `day-34/claim-service`.
-- **NFR-05 (Reliability & Concurrency):** `@Transactional(rollbackFor = Exception.class)`, `@Version` optimistic locking, `PESSIMISTIC_WRITE` row locks, and `uq_fr6_single_approved_claim` DB constraint (`day-21`, `day-22`, `day-33`, `day-34`).
+### Platform NFR Compliance Matrix (`NFR-01` – `NFR-14`) & Spring Boot Progression (`Day 25` – `Day 35`)
+- **NFR-01 / NFR-02 / NFR-03 (Security & Secrets):** JWT Bearer `@SecurityScheme` in OpenAPI (`day-31`), role-gated `X-Campus-Role` / RBAC endpoints, parameterized JPA queries (`day-32`–`day-35`), and externalized `${DB_PASSWORD}` env configuration (`day-32/item-service/src/main/resources/application-mysql.yml`).
+- **NFR-04 (Performance & Pagination):** `Pageable` pagination (`default = 20, max = 100`) + `JOIN FETCH` N+1 elimination verified in `day-33/campus-portal-jpa`, `day-34/claim-service`, and `services/item-service` (`day-35`).
+- **NFR-05 (Reliability & Concurrency):** `@Transactional(rollbackFor = Exception.class)`, `@Version` optimistic locking, `PESSIMISTIC_WRITE` row locks, and `uq_fr6_single_approved_claim` DB constraint (`day-21`, `day-22`, `day-33`, `day-34`, `day-35`).
 - **NFR-06 (Data Integrity):** `BigDecimal` / `DECIMAL(12,2)` for monetary values and `java.time` (`LocalDate`, `Instant`) throughout.
-- **NFR-11 (Observability):** `/actuator/health` enabled in `day-26/item-service` and `EmbeddedWebServer`.
-- **NFR-13 (Error Handling):** Uniform RFC 7807 `ProblemDetail` (`type`, `title`, `status`, `detail`, `errors[]`) without stack trace exposure (`day-30`, `day-34`, `ApiRouter`).
-- **NFR-14 (Documentation):** [`README.md`](README.md), [`ADR.md`](ADR.md), [`AI-USAGE.md`](AI-USAGE.md), [`openapi.json`](openapi.json), [`database/er-diagram.md`](database/er-diagram.md), and [`postman/`](postman/).
-- **Spring Boot Services (`services/`):** [`services/item-service/`](services/item-service/) (M2/M3 JPA + Flyway + Validation + OpenAPI + JSON/XML) and [`services/claim-service/`](services/claim-service/) (M4/M5 JPA + Feign + FR6 concurrency guard + NFR-04 pagination).
+- **NFR-11 (Observability):** `/actuator/health` enabled in `day-26/item-service`, `services/item-service` (`day-35`), and `EmbeddedWebServer`.
+- **NFR-13 (Error Handling):** Uniform RFC 7807 `ProblemDetail` (`type`, `title`, `status`, `detail`, `timestamp`, `instance`, `errors[]`) without stack trace exposure (`day-30`, `day-34`, `day-35`, `ApiRouter`).
+- **NFR-14 (Documentation):** [`README.md`](README.md), [`ADR.md`](ADR.md), [`AI-USAGE.md`](AI-USAGE.md), [`openapi.json`](openapi.json), [`../Daily Task/day-35/item-service-openapi.json`](../Daily%20Task/day-35/item-service-openapi.json), [`database/er-diagram.md`](database/er-diagram.md), and [`postman/`](postman/).
+- **Spring Boot Services (`services/`):** [`services/item-service/`](services/item-service/) (Service 1 consolidated on Day 35: M2/M3 full CRUD + JPA + Flyway + Validation + RFC 7807 `ProblemDetail` + OpenAPI + JSON/XML + Actuator) and [`services/claim-service/`](services/claim-service/) (M4/M5 JPA + Feign + FR6 concurrency guard + NFR-04 pagination).
 
 ---
 
