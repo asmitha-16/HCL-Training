@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "Day 29 — Books API (Part 2: JSON/XML, PATCH, Nested Resources)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Book as JSON (Accept: application/json)",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Accept", "value": "application/json"}],
+        "url": {"raw": "http://localhost:8080/api/v1/books/BK-101", "host": ["http://localhost:8080"], "path": ["api", "v1", "books", "BK-101"]}
+      }
+    },
+    {
+      "name": "Get Book as XML (Accept: application/xml)",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Accept", "value": "application/xml"}],
+        "url": {"raw": "http://localhost:8080/api/v1/books/BK-101", "host": ["http://localhost:8080"], "path": ["api", "v1", "books", "BK-101"]}
+      }
+    },
+    {
+      "name": "PATCH Book Available Copies",
+      "request": {
+        "method": "PATCH",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"availableCopies\": 1\n}"},
+        "url": {"raw": "http://localhost:8080/api/v1/books/BK-102", "host": ["http://localhost:8080"], "path": ["api", "v1", "books", "BK-102"]}
+      }
+    },
+    {
+      "name": "GET Nested Author Books",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Accept", "value": "application/json"}],
+        "url": {"raw": "http://localhost:8080/api/v1/authors/AUTH-1/books", "host": ["http://localhost:8080"], "path": ["api", "v1", "authors", "AUTH-1", "books"]}
+      }
+    },
+    {
+      "name": "POST Nested Book Under Author",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"isbn\": \"978-1617294945\",\n  \"title\": \"Spring Boot in Action\",\n  \"category\": \"SPRING\",\n  \"totalCopies\": 4\n}"},
+        "url": {"raw": "http://localhost:8080/api/v1/authors/AUTH-2/books", "host": ["http://localhost:8080"], "path": ["api", "v1", "authors", "AUTH-2", "books"]}
+      }
+    }
+  ]
+}
